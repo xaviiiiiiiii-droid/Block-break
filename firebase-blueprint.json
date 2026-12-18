@@ -1,0 +1,1008 @@
+{
+  "entities": {
+    "PlayerStats": {
+      "title": "PlayerStats",
+      "description": "Stores a player's endless mode high score, cumulative stats, and unlocked level progression.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the player."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name from Google Sign-In."
+        },
+        "bestEndlessScore": {
+          "type": "integer",
+          "description": "Highest score achieved in Endless mode."
+        },
+        "totalGamesPlayed": {
+          "type": "integer",
+          "description": "Total games completed across modes."
+        },
+        "totalLinesCleared": {
+          "type": "integer",
+          "description": "Cumulative rows and columns cleared."
+        },
+        "highestUnlockedLevel": {
+          "type": "integer",
+          "description": "Highest normal level unlocked (1 to 6)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last stats update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "bestEndlessScore",
+        "totalGamesPlayed",
+        "totalLinesCleared",
+        "highestUnlockedLevel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LevelProgress": {
+      "title": "LevelProgress",
+      "description": "Tracks completion, star rating, and best score for a specific normal level.",
+      "type": "object",
+      "properties": {
+        "levelNumber": {
+          "type": "integer",
+          "description": "1-based index of the normal level (1 to 6)."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the level objective has been completed."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Highest score achieved in this level."
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Star rating earned (0 to 3)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of first record (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "levelNumber",
+        "completed",
+        "bestScore",
+        "stars",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminEmail": {
+      "title": "AdminEmail",
+      "description": "Authorized administrator email record managed by existing administrators.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Normalized lowercase Gmail address granted admin privileges."
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "Firebase UID of the administrator who added this email."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "addedBy", "createdAt"]
+    },
+    "GameConfig": {
+      "title": "GameConfig",
+      "description": "Global game configuration controlled by administrators.",
+      "type": "object",
+      "properties": {
+        "defaultMultiplier": {
+          "type": "integer",
+          "description": "Default score multiplier (1 to 50)."
+        },
+        "unlockAllLevels": {
+          "type": "boolean",
+          "description": "Whether all adventure levels are unlocked."
+        },
+        "hiddenSkinIds": {
+          "type": "array",
+          "description": "Built-in skin IDs removed/hidden from the shop by administrators."
+        },
+        "hiddenBackgroundIds": {
+          "type": "array",
+          "description": "Built-in background IDs removed/hidden from the shop by administrators."
+        },
+        "eventName": {
+          "type": "string",
+          "description": "Active seasonal event title (empty when no event)."
+        },
+        "coinMultiplier": {
+          "type": "integer",
+          "description": "Seasonal coin multiplier (1 to 10)."
+        },
+        "chestDenominator": {
+          "type": "integer",
+          "description": "Seasonal chest probability denominator (e.g., 15 for 1/15, 5 for 1/5)."
+        },
+        "eventScoreMultiplier": {
+          "type": "integer",
+          "description": "Seasonal score multiplier bonus (1 to 10)."
+        },
+        "announcementText": {
+          "type": "string",
+          "description": "Global announcement banner text shown on the main menu."
+        },
+        "bossHpPercent": {
+          "type": "integer",
+          "description": "Boss Rush HP percentage scaling (50 to 300)."
+        },
+        "blitzDurationSec": {
+          "type": "integer",
+          "description": "Blitz minigame duration in seconds (20 to 180)."
+        },
+        "startingCombo": {
+          "type": "integer",
+          "description": "Optional starting combo streak applied at match start (0 to 10)."
+        },
+        "customPiecesEnabled": {
+          "type": "boolean",
+          "description": "Whether admin-created custom pieces marked for normal pool can appear in standard matches."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Firebase UID of the administrator who updated settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last configuration update."
+        }
+      },
+      "required": ["defaultMultiplier", "unlockAllLevels", "updatedBy", "updatedAt"]
+    },
+    "WorldLeaderboardEntry": {
+      "title": "WorldLeaderboardEntry",
+      "description": "Public non-PII leaderboard summary per player for world rankings across score, single-move lines, match lines, combos, and games played.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the player."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name shown on the world leaderboard."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Always true so list queries filter safely on published entries."
+        },
+        "bestEndlessScore": {
+          "type": "integer",
+          "description": "Highest score achieved in normal/endless mode."
+        },
+        "bestLineClear": {
+          "type": "integer",
+          "description": "Maximum simultaneous lines cleared in a single move."
+        },
+        "bestMatchLines": {
+          "type": "integer",
+          "description": "Maximum total lines cleared within a single match."
+        },
+        "bestCombo": {
+          "type": "integer",
+          "description": "Highest consecutive line-clear combo achieved."
+        },
+        "totalLinesCleared": {
+          "type": "integer",
+          "description": "Cumulative lines cleared across all matches."
+        },
+        "totalGamesPlayed": {
+          "type": "integer",
+          "description": "Total games played across modes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last leaderboard update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "published",
+        "bestEndlessScore",
+        "bestLineClear",
+        "bestMatchLines",
+        "bestCombo",
+        "totalLinesCleared",
+        "totalGamesPlayed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlayerWallet": {
+      "title": "PlayerWallet",
+      "description": "Per-user coin balance, owned block skins, equipped skin ID, and minigame/chest stats.",
+      "type": "object",
+      "properties": {
+        "coins": {
+          "type": "integer",
+          "description": "Current spendable coin balance."
+        },
+        "ownedSkinIds": {
+          "type": "array",
+          "description": "List of skin IDs unlocked/purchased by the player."
+        },
+        "equippedSkinId": {
+          "type": "string",
+          "description": "Currently equipped block skin ID."
+        },
+        "ownedEffectIds": {
+          "type": "array",
+          "description": "List of explosion effect IDs unlocked by the player."
+        },
+        "equippedEffectId": {
+          "type": "string",
+          "description": "Currently equipped explosion effect ID."
+        },
+        "ownedTrailIds": {
+          "type": "array",
+          "description": "List of drag trail IDs unlocked by the player."
+        },
+        "equippedTrailId": {
+          "type": "string",
+          "description": "Currently equipped drag trail ID."
+        },
+        "ownedBackgroundIds": {
+          "type": "array",
+          "description": "List of board background IDs unlocked by the player."
+        },
+        "equippedBackgroundId": {
+          "type": "string",
+          "description": "Currently equipped board background ID."
+        },
+        "chestsOpened": {
+          "type": "integer",
+          "description": "Total treasure chests opened by the player."
+        },
+        "minigamesPlayed": {
+          "type": "integer",
+          "description": "Total minigames completed."
+        },
+        "bestBlitzScore": {
+          "type": "integer",
+          "description": "Best score in 60s Blitz minigame."
+        },
+        "bestComboModeScore": {
+          "type": "integer",
+          "description": "Best score in 6x6 Express minigame."
+        },
+        "gemRushWins": {
+          "type": "integer",
+          "description": "Total Gem Hunter minigame wins."
+        },
+        "bestBombDefusalScore": {
+          "type": "integer",
+          "description": "Best score in Bomb Defusal minigame."
+        },
+        "bestGravityScore": {
+          "type": "integer",
+          "description": "Best score in Gravity Drop minigame."
+        },
+        "bestChaosScore": {
+          "type": "integer",
+          "description": "Best score in 10x10 Chaos minigame."
+        },
+        "unlockedAchievementIds": {
+          "type": "array",
+          "description": "List of claimed achievement IDs unlocked by the player."
+        },
+        "equippedBadgeId": {
+          "type": "string",
+          "description": "Currently equipped achievement badge ID displayed on the profile."
+        },
+        "bossesDefeated": {
+          "type": "integer",
+          "description": "Cumulative bosses defeated in Boss Rush mode."
+        },
+        "bestBossRound": {
+          "type": "integer",
+          "description": "Highest Boss Rush round reached or cleared."
+        },
+        "completedCustomLevelIds": {
+          "type": "array",
+          "description": "List of admin-created custom level IDs completed by this player."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of wallet creation."
+        },
+        "completedBossIds": {
+          "type": "array",
+          "description": "IDs of defeated built-in and custom bosses."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last wallet update."
+        }
+      },
+      "required": [
+        "coins",
+        "ownedSkinIds",
+        "equippedSkinId",
+        "chestsOpened",
+        "minigamesPlayed",
+        "bestBlitzScore",
+        "bestComboModeScore",
+        "gemRushWins",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomSkin": {
+      "title": "CustomSkin",
+      "description": "Admin-uploaded custom block skin (single photo or per-block photo pack) with unlimited or limited duration.",
+      "type": "object",
+      "properties": {
+        "skinId": {
+          "type": "string",
+          "description": "Unique identifier matching document ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name shown in the shop."
+        },
+        "priceCoins": {
+          "type": "integer",
+          "description": "Coin price in the shop."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "True when available in the shop."
+        },
+        "limitedTime": {
+          "type": "boolean",
+          "description": "Whether this skin expires after a set timestamp."
+        },
+        "expiresAtMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds expiration time (0 when unlimited)."
+        },
+        "packMode": {
+          "type": "boolean",
+          "description": "False for single photo across all blocks, true for per-block photo pack."
+        },
+        "imageBase64s": {
+          "type": "array",
+          "description": "Compressed JPEG base64 thumbnails (1 for single photo, up to 7 for block pack)."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "Firebase UID of the administrator who uploaded this skin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when uploaded."
+        }
+      },
+      "required": [
+        "skinId",
+        "name",
+        "priceCoins",
+        "active",
+        "limitedTime",
+        "expiresAtMillis",
+        "packMode",
+        "imageBase64s",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "CustomBackground": {
+      "title": "CustomBackground",
+      "description": "Admin-uploaded custom board background photo with unlimited or limited duration.",
+      "type": "object",
+      "properties": {
+        "backgroundId": {
+          "type": "string",
+          "description": "Unique identifier matching document ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name shown in the shop."
+        },
+        "priceCoins": {
+          "type": "integer",
+          "description": "Coin price in the shop."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "True when available in the shop."
+        },
+        "limitedTime": {
+          "type": "boolean",
+          "description": "Whether this background expires after a set timestamp."
+        },
+        "expiresAtMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds expiration time (0 when unlimited)."
+        },
+        "imageBase64": {
+          "type": "string",
+          "description": "Compressed JPEG base64 background image."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "Firebase UID of the administrator who uploaded this background."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when uploaded."
+        }
+      },
+      "required": [
+        "backgroundId",
+        "name",
+        "priceCoins",
+        "active",
+        "limitedTime",
+        "expiresAtMillis",
+        "imageBase64",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "GiftedChest": {
+      "title": "GiftedChest",
+      "description": "Admin-gifted custom treasure chest delivered to a player by verified Gmail address.",
+      "type": "object",
+      "properties": {
+        "chestId": {
+          "type": "string",
+          "description": "Unique identifier matching document ID."
+        },
+        "recipientEmail": {
+          "type": "string",
+          "description": "Normalized lowercase Gmail of the recipient player."
+        },
+        "tier": {
+          "type": "string",
+          "description": "Chest tier: SMALL, MEDIUM, or JACKPOT."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Coin reward inside the chest."
+        },
+        "skinId": {
+          "type": "string",
+          "description": "Optional skin ID included in the chest."
+        },
+        "effectId": {
+          "type": "string",
+          "description": "Optional explosion effect ID included in the chest."
+        },
+        "trailId": {
+          "type": "string",
+          "description": "Optional drag trail ID included in the chest."
+        },
+        "backgroundId": {
+          "type": "string",
+          "description": "Optional board background ID included in the chest."
+        },
+        "unlockedSummary": {
+          "type": "string",
+          "description": "Display label of included items shown when opening the chest."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional custom message from the administrator."
+        },
+        "sentByEmail": {
+          "type": "string",
+          "description": "Lowercase email of the administrator who sent the chest."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the chest was gifted."
+        }
+      },
+      "required": [
+        "chestId",
+        "recipientEmail",
+        "tier",
+        "coins",
+        "skinId",
+        "effectId",
+        "trailId",
+        "backgroundId",
+        "unlockedSummary",
+        "note",
+        "sentByEmail",
+        "createdAt"
+      ]
+    },
+    "CustomLevel": {
+      "title": "CustomLevel",
+      "description": "Admin-created tilemap level with custom objects, objective template, gameplay mode, time/move limits, rewards, and permanent or limited-time availability.",
+      "type": "object",
+      "properties": {
+        "levelId": { "type": "string", "description": "Unique identifier matching document ID." },
+        "name": { "type": "string", "description": "Display name of the custom level." },
+        "subtitle": { "type": "string", "description": "Optional short description of the level." },
+        "mode": { "type": "string", "description": "Gameplay mode: CLASSIC, GRAVITY, MINI_6X6, CHAOS_10X10, or BOMBS_MODE." },
+        "boardSize": { "type": "integer", "description": "Tilemap grid size: 6, 8, 10, or 12." },
+        "goalType": { "type": "string", "description": "Objective template: GEMS, SCORE, LINES, BOMBS, ICE, or CLEAR_ALL." },
+        "goalTarget": { "type": "integer", "description": "Numeric goal target for the chosen objective." },
+        "timeLimitSec": { "type": "integer", "description": "Optional countdown timer in seconds (0 = unlimited)." },
+        "moveLimit": { "type": "integer", "description": "Optional move limit (0 = unlimited)." },
+        "rewardCoins": { "type": "integer", "description": "Coin reward granted on level completion." },
+        "rewardChest": { "type": "boolean", "description": "Whether completing the level awards a guaranteed mystery chest on first win." },
+        "rewardSkinId": { "type": "string", "description": "Optional cosmetic item ID granted on first win." },
+        "rewardCosmeticKind": { "type": "string", "description": "Optional cosmetic kind: SKIN, EFFECT, TRAIL, BACKGROUND, or empty." },
+        "limitedTime": { "type": "boolean", "description": "True for special limited-time event level, false for permanent." },
+        "expiresAtMillis": { "type": "integer", "description": "Epoch milliseconds expiration time (0 when permanent)." },
+        "tilemapData": { "type": "string", "description": "Compact comma-separated tilemap grid encoding." },
+        "placementCategory": { "type": "string", "description": "Where this level appears: CUSTOM, NORMAL, or ADVENTURE." },
+        "unlockAfterLevel": { "type": "integer", "description": "For ADVENTURE placement: 0 unlocks immediately as first level, N unlocks after built-in level N." },
+        "active": { "type": "boolean", "description": "Always true while published." },
+        "createdBy": { "type": "string", "description": "Firebase UID of the administrator who created this level." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." }
+      },
+      "required": [
+        "levelId",
+        "name",
+        "subtitle",
+        "mode",
+        "boardSize",
+        "goalType",
+        "goalTarget",
+        "timeLimitSec",
+        "moveLimit",
+        "rewardCoins",
+        "rewardChest",
+        "rewardSkinId",
+        "rewardCosmeticKind",
+        "limitedTime",
+        "expiresAtMillis",
+        "tilemapData",
+        "active",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "CustomPiece": {
+      "title": "CustomPiece",
+      "description": "Admin-created custom block piece with custom grid shape, scale multiplier, color, and normal pool availability.",
+      "type": "object",
+      "properties": {
+        "pieceId": { "type": "string", "description": "Unique identifier matching document ID." },
+        "name": { "type": "string", "description": "Display name of the custom piece." },
+        "colorIndex": { "type": "integer", "description": "Palette color index (0 to 6)." },
+        "scale": { "type": "integer", "description": "Scale multiplier applied to the base grid (1 to 3)." },
+        "rows": { "type": "integer", "description": "Effective height in cells after scaling (1 to 10)." },
+        "cols": { "type": "integer", "description": "Effective width in cells after scaling (1 to 10)." },
+        "cellsData": { "type": "string", "description": "Compact semicolon-separated row:col coordinates of occupied cells." },
+        "includeInNormalPool": { "type": "boolean", "description": "Whether this piece can spawn automatically in standard matches." },
+        "active": { "type": "boolean", "description": "Always true while published." },
+        "createdBy": { "type": "string", "description": "Firebase UID of the administrator who created this piece." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." }
+      },
+      "required": [
+        "pieceId",
+        "name",
+        "colorIndex",
+        "scale",
+        "rows",
+        "cols",
+        "cellsData",
+        "includeInNormalPool",
+        "active",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "GameRulesConfig": {
+      "title": "GameRulesConfig",
+      "description": "Owner-controlled global or personal game rules configuration covering music, scoring, board size, tray size, gravity, rotation, rescue, active map, and active difficulty.",
+      "type": "object",
+      "properties": {
+        "personalOverrideEnabled": { "type": "boolean", "description": "When true on personal_rules, overrides global rules only for the owner." },
+        "customGameTitle": { "type": "string", "description": "Optional custom menu title override (empty uses default Block Blast)." },
+        "musicTrackId": { "type": "string", "description": "Selected soundtrack ID: CLASSIC, ARCADE_NEON, LOFI_CHILL, BOSS_EPIC, RETRO_8BIT, COSMIC_SPACE, or SILENT." },
+        "musicTempoPercent": { "type": "integer", "description": "Music speed/tempo percentage (70 to 150)." },
+        "musicVolumePercent": { "type": "integer", "description": "Music volume percentage (0 to 100)." },
+        "sfxPitchPercent": { "type": "integer", "description": "Sound effects pitch percentage (70 to 150)." },
+        "defaultBoardSize": { "type": "integer", "description": "Default Normal mode board dimension (6 to 12)." },
+        "traySize": { "type": "integer", "description": "Number of pieces per tray (2 to 4)." },
+        "pointsPerBlock": { "type": "integer", "description": "Base points awarded per placed piece (1 to 500)." },
+        "pointsPerLine": { "type": "integer", "description": "Base points awarded per cleared row/column (5 to 1000)." },
+        "emptyBoardBonus": { "type": "integer", "description": "Bonus points for clearing the entire board (0 to 5000)." },
+        "comboScalePercent": { "type": "integer", "description": "Percentage scaling applied to combo multipliers (50 to 500)." },
+        "keepComboOnNoClear": { "type": "boolean", "description": "Whether combo streak persists even on moves without line clears." },
+        "globalGravityEnabled": { "type": "boolean", "description": "Whether downward gravity cascades are active across standard modes." },
+        "allowPieceRotation": { "type": "boolean", "description": "Whether tapping a tray piece rotates it 90 degrees clockwise." },
+        "autoRescueEnabled": { "type": "boolean", "description": "Whether unplayable trays automatically swap to 1x1 rescue blocks instead of ending the game." },
+        "maxPieceDimension": { "type": "integer", "description": "Maximum allowed piece dimension in generated trays (2 to 10)." },
+        "coinsPerLine": { "type": "integer", "description": "Bonus coins earned per line cleared (0 to 50)." },
+        "goldBlockChancePercent": { "type": "integer", "description": "Chance percentage to spawn bonus gold blocks after moves (0 to 50)." },
+        "bombSpawnEnabled": { "type": "boolean", "description": "Whether countdown bombs spawn in standard modes." },
+        "bombSpawnIntervalMoves": { "type": "integer", "description": "Moves between bomb spawns when bombs are enabled (2 to 15)." },
+        "activeMapId": { "type": "string", "description": "Active map/board preset or custom map ID for Normal mode." },
+        "activeDifficultyId": { "type": "string", "description": "Active difficulty ID for standard matches." },
+        "updatedBy": { "type": "string", "description": "Firebase UID of the owner who saved these rules." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last rules update." }
+      },
+      "required": [
+        "personalOverrideEnabled",
+        "customGameTitle",
+        "musicTrackId",
+        "musicTempoPercent",
+        "musicVolumePercent",
+        "sfxPitchPercent",
+        "defaultBoardSize",
+        "traySize",
+        "pointsPerBlock",
+        "pointsPerLine",
+        "emptyBoardBonus",
+        "comboScalePercent",
+        "keepComboOnNoClear",
+        "globalGravityEnabled",
+        "allowPieceRotation",
+        "autoRescueEnabled",
+        "maxPieceDimension",
+        "coinsPerLine",
+        "goldBlockChancePercent",
+        "bombSpawnEnabled",
+        "bombSpawnIntervalMoves",
+        "activeMapId",
+        "activeDifficultyId",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "CustomGameMode": {
+      "title": "CustomGameMode",
+      "description": "Owner-created playable game mode with custom board, rules, goals, multipliers, and GLOBAL or PERSONAL visibility.",
+      "type": "object",
+      "properties": {
+        "modeId": { "type": "string", "description": "Unique identifier matching document ID." },
+        "name": { "type": "string", "description": "Display name of the custom game mode." },
+        "subtitle": { "type": "string", "description": "Short summary shown on the mode card." },
+        "accentHex": { "type": "string", "description": "Accent color hex string (e.g., #FF3B5C)." },
+        "boardSize": { "type": "integer", "description": "Board dimension (6 to 12)." },
+        "mapId": { "type": "string", "description": "Optional preset or custom map ID to preload." },
+        "difficultyId": { "type": "string", "description": "Optional difficulty ID linked to this mode." },
+        "gravityEnabled": { "type": "boolean", "description": "Whether downward gravity cascades are enabled." },
+        "allowRotation": { "type": "boolean", "description": "Whether piece rotation on tap is enabled." },
+        "bombsEnabled": { "type": "boolean", "description": "Whether countdown bombs spawn during play." },
+        "keepCombo": { "type": "boolean", "description": "Whether combo never resets on non-clearing moves." },
+        "autoRescue": { "type": "boolean", "description": "Whether automatic 1x1 rescue prevents game over." },
+        "traySize": { "type": "integer", "description": "Pieces per tray (2 to 4)." },
+        "timeLimitSec": { "type": "integer", "description": "Countdown timer in seconds (0 = unlimited)." },
+        "moveLimit": { "type": "integer", "description": "Maximum allowed moves (0 = unlimited)." },
+        "targetScore": { "type": "integer", "description": "Target score goal (0 = endless)." },
+        "targetGems": { "type": "integer", "description": "Target gems to collect (0 = none)." },
+        "targetLines": { "type": "integer", "description": "Target lines to clear (0 = none)." },
+        "scoreMultiplier": { "type": "integer", "description": "Mode score multiplier (1 to 20)." },
+        "coinMultiplier": { "type": "integer", "description": "Mode coin multiplier (1 to 10)." },
+        "pointsPerBlock": { "type": "integer", "description": "Points per block placement (1 to 500)." },
+        "pointsPerLine": { "type": "integer", "description": "Points per line cleared (5 to 1000)." },
+        "visibilityScope": { "type": "string", "description": "GLOBAL (visible to all players) or PERSONAL (owner only)." },
+        "active": { "type": "boolean", "description": "Always true while published." },
+        "createdBy": { "type": "string", "description": "Firebase UID of the owner." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." }
+      },
+      "required": [
+        "modeId", "name", "subtitle", "accentHex", "boardSize", "mapId", "difficultyId",
+        "gravityEnabled", "allowRotation", "bombsEnabled", "keepCombo", "autoRescue",
+        "traySize", "timeLimitSec", "moveLimit", "targetScore", "targetGems", "targetLines",
+        "scoreMultiplier", "coinMultiplier", "pointsPerBlock", "pointsPerLine",
+        "visibilityScope", "active", "createdBy", "createdAt"
+      ]
+    },
+    "CustomDifficulty": {
+      "title": "CustomDifficulty",
+      "description": "Owner-created difficulty profile controlling piece fairness, multipliers, starting obstacles, bombs, gravity, and visibility.",
+      "type": "object",
+      "properties": {
+        "difficultyId": { "type": "string", "description": "Unique identifier matching document ID." },
+        "name": { "type": "string", "description": "Difficulty label." },
+        "subtitle": { "type": "string", "description": "Short difficulty description." },
+        "accentHex": { "type": "string", "description": "Accent color hex string." },
+        "smartFitPercent": { "type": "integer", "description": "Probability percentage (0 to 100) that tray generator picks fitting pieces." },
+        "scoreMultiplier": { "type": "integer", "description": "Score multiplier bonus (1 to 10)." },
+        "coinMultiplier": { "type": "integer", "description": "Coin multiplier bonus (1 to 10)." },
+        "maxPieceDim": { "type": "integer", "description": "Maximum generated piece dimension (2 to 10)." },
+        "startingTrashBlocks": { "type": "integer", "description": "Number of pre-filled random blocks at match start (0 to 24)." },
+        "bombTurns": { "type": "integer", "description": "Bomb countdown turns if > 0, or 0 for no bombs (0 to 15)." },
+        "gravityEnabled": { "type": "boolean", "description": "Whether gravity cascades are active in this difficulty." },
+        "timeLimitSec": { "type": "integer", "description": "Optional time limit in seconds (0 = none, up to 600)." },
+        "visibilityScope": { "type": "string", "description": "GLOBAL or PERSONAL." },
+        "active": { "type": "boolean", "description": "Always true while published." },
+        "createdBy": { "type": "string", "description": "Firebase UID of the owner." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." }
+      },
+      "required": [
+        "difficultyId", "name", "subtitle", "accentHex", "smartFitPercent",
+        "scoreMultiplier", "coinMultiplier", "maxPieceDim", "startingTrashBlocks",
+        "bombTurns", "gravityEnabled", "timeLimitSec", "visibilityScope",
+        "active", "createdBy", "createdAt"
+      ]
+    },
+    "CustomMap": {
+      "title": "CustomMap",
+      "description": "Owner-created reusable tilemap board layout (6x6 to 12x12) with walls, gems, ice, gold, and bombs.",
+      "type": "object",
+      "properties": {
+        "mapId": { "type": "string", "description": "Unique identifier matching document ID." },
+        "name": { "type": "string", "description": "Map display name." },
+        "subtitle": { "type": "string", "description": "Optional short description." },
+        "boardSize": { "type": "integer", "description": "Grid size (6 to 12)." },
+        "tilemapData": { "type": "string", "description": "Comma-separated tilemap cell codes." },
+        "visibilityScope": { "type": "string", "description": "GLOBAL or PERSONAL." },
+        "active": { "type": "boolean", "description": "Always true while published." },
+        "createdBy": { "type": "string", "description": "Firebase UID of the owner." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." }
+      },
+      "required": [
+        "mapId", "name", "subtitle", "boardSize", "tilemapData",
+        "visibilityScope", "active", "createdBy", "createdAt"
+      ]
+    },
+    "CustomTrail": {
+      "title": "CustomTrail",
+      "description": "Owner-created custom drag trail cosmetic for the Shop and Inventory with custom animation style, dual colors, price, and visibility scope.",
+      "type": "object",
+      "properties": {
+        "trailId": { "type": "string", "description": "Unique identifier matching document ID." },
+        "name": { "type": "string", "description": "Display name of the trail." },
+        "description": { "type": "string", "description": "Short description shown in shop and inventory." },
+        "baseStyle": { "type": "string", "description": "Base animation style: SPARKLE, NEON, FIRE, RAINBOW, or GALAXY." },
+        "primaryHex": { "type": "string", "description": "Primary hex color (e.g., #00E5FF)." },
+        "secondaryHex": { "type": "string", "description": "Secondary hex color (e.g., #9B5DE5)." },
+        "priceCoins": { "type": "integer", "description": "Coin price in the Shop (0 = free)." },
+        "exclusive": { "type": "boolean", "description": "Whether marked as exclusive/chest-only." },
+        "visibilityScope": { "type": "string", "description": "GLOBAL or PERSONAL." },
+        "active": { "type": "boolean", "description": "Always true while published." },
+        "createdBy": { "type": "string", "description": "Firebase UID of the owner." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." }
+      },
+      "required": [
+        "trailId", "name", "description", "baseStyle", "primaryHex", "secondaryHex",
+        "priceCoins", "exclusive", "visibilityScope", "active", "createdBy", "createdAt"
+      ]
+    },
+    "CustomEffect": {
+      "title": "CustomEffect",
+      "description": "Owner-created custom line-clear explosion effect cosmetic for the Shop and Inventory with custom animation style, dual colors, price, and visibility scope.",
+      "type": "object",
+      "properties": {
+        "effectId": { "type": "string", "description": "Unique identifier matching document ID." },
+        "name": { "type": "string", "description": "Display name of the explosion effect." },
+        "description": { "type": "string", "description": "Short description shown in shop and inventory." },
+        "baseStyle": { "type": "string", "description": "Base style: CLASSIC, LASER, FIREWORKS, PIXEL, CONFETTI, SUPERNOVA, BLACK_HOLE, or RAINBOW_LIGHTNING." },
+        "primaryHex": { "type": "string", "description": "Primary hex color (e.g., #FF3B5C)." },
+        "secondaryHex": { "type": "string", "description": "Secondary hex color (e.g., #FFD166)." },
+        "priceCoins": { "type": "integer", "description": "Coin price in the Shop (0 = free)." },
+        "exclusive": { "type": "boolean", "description": "Whether marked as exclusive/chest-only." },
+        "visibilityScope": { "type": "string", "description": "GLOBAL or PERSONAL." },
+        "active": { "type": "boolean", "description": "Always true while published." },
+        "createdBy": { "type": "string", "description": "Firebase UID of the owner." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." }
+      },
+      "required": [
+        "effectId", "name", "description", "baseStyle", "primaryHex", "secondaryHex",
+        "priceCoins", "exclusive", "visibilityScope", "active", "createdBy", "createdAt"
+      ]
+    },
+    "CustomRank": {
+      "title": "CustomRank",
+      "description": "Owner-created custom competitive League rank/division with LP threshold, dual frame colors, promotion coin reward, and visibility scope.",
+      "type": "object",
+      "properties": {
+        "rankId": { "type": "string", "description": "Unique identifier matching document ID." },
+        "name": { "type": "string", "description": "Display name of the rank." },
+        "tagline": { "type": "string", "description": "Short rank motto/description." },
+        "minLp": { "type": "integer", "description": "Minimum League Points required to reach this rank." },
+        "primaryHex": { "type": "string", "description": "Primary frame/badge hex color." },
+        "secondaryHex": { "type": "string", "description": "Secondary frame/badge hex color." },
+        "rewardCoins": { "type": "integer", "description": "Promotion reward coins when reaching this rank." },
+        "visibilityScope": { "type": "string", "description": "GLOBAL or PERSONAL." },
+        "active": { "type": "boolean", "description": "Always true while published." },
+        "createdBy": { "type": "string", "description": "Firebase UID of the owner." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." }
+      },
+      "required": [
+        "rankId", "name", "tagline", "minLp", "primaryHex", "secondaryHex",
+        "rewardCoins", "visibilityScope", "active", "createdBy", "createdAt"
+      ]
+    },
+    "CustomBoss": {
+      "title": "CustomBoss",
+      "description": "Owner-created custom Boss Rush boss with attack presets, real-time attacks, enrage phases, and custom drawn or photo face.",
+      "type": "object",
+      "properties": {
+        "bossId": { "type": "string", "description": "Unique identifier matching document ID." },
+        "name": { "type": "string", "description": "Boss display name." },
+        "subtitle": { "type": "string", "description": "Short description of boss attacks." },
+        "accentHex": { "type": "string", "description": "Primary hex color of the boss arena." },
+        "baseStyle": { "type": "string", "description": "Avatar fallback style: GOLEM, SPECTER, TITAN, SKULL, EMPEROR." },
+        "faceImageBase64": { "type": "string", "description": "Optional compressed PNG/JPEG base64 drawn or picked face image." },
+        "maxHp": { "type": "integer", "description": "Total boss HP (1 to 100000000)." },
+        "damagePerLineBase": { "type": "integer", "description": "Optional fixed damage per cleared line (0 for classic scaling)." },
+        "attackPreset": { "type": "string", "description": "Attack preset identifier." },
+        "attackType": { "type": "string", "description": "SPAWN_BLOCKS, DELETE_BLOCKS, FREEZE_BLOCKS, SPAWN_BOMBS, SPAWN_STONE." },
+        "attackIntervalMoves": { "type": "integer", "description": "Number of moves between boss turn attacks (1 to 999)." },
+        "attackBlockCount": { "type": "integer", "description": "Number of blocks affected per turn attack (1 to 144)." },
+        "timedAttackIntervalSec": { "type": "integer", "description": "Real-time attack interval in seconds (0 disabled, up to 3600)." },
+        "timedDeleteMin": { "type": "integer", "description": "Minimum blocks deleted per real-time attack (0 to 144)." },
+        "timedDeleteMax": { "type": "integer", "description": "Maximum blocks deleted per real-time attack (0 to 144)." },
+        "halfHpEnrageEnabled": { "type": "boolean", "description": "Whether the boss screams, catches fire, clears board and spawns small stone blocks at 50% HP." },
+        "nearDeathEnrageEnabled": { "type": "boolean", "description": "Whether the boss screams, ignites green/red, clears board, spawns large stone blocks, drains points and gains armor at 20% HP." },
+        "nearDeathPointPenalty": { "type": "integer", "description": "Score points deducted on near-death enrage." },
+        "nearDeathArmorPercent": { "type": "integer", "description": "Damage reduction percentage during near-death phase (0 to 95)." },
+        "rewardCoins": { "type": "integer", "description": "Coin reward on defeating this boss." },
+        "screamsEnabled": { "type": "boolean", "description": "Optional flag enabling custom HP scream triggers for this boss." },
+        "animationsJson": { "type": "string", "description": "Optional JSON array of frame-by-frame boss animations." },
+        "screamEventsJson": { "type": "string", "description": "Optional JSON array of HP-triggered screams linked to sound presets/custom audio and animation names." },
+        "visibilityScope": { "type": "string", "description": "GLOBAL or PERSONAL." },
+        "active": { "type": "boolean", "description": "Always true while published." },
+        "createdBy": { "type": "string", "description": "Firebase UID of the owner." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." }
+      },
+      "required": [
+        "bossId", "name", "subtitle", "accentHex", "baseStyle", "faceImageBase64",
+        "maxHp", "damagePerLineBase", "attackPreset", "attackType", "attackIntervalMoves",
+        "attackBlockCount", "timedAttackIntervalSec", "timedDeleteMin", "timedDeleteMax",
+        "halfHpEnrageEnabled", "nearDeathEnrageEnabled", "nearDeathPointPenalty",
+        "nearDeathArmorPercent", "rewardCoins", "visibilityScope", "active", "createdBy", "createdAt"
+      ]
+    },
+    "CustomChest": {
+      "title": "CustomChest",
+      "description": "Admin- or owner-created custom treasure chest with gradient colors, optional custom image, limited-time schedule, and custom rarities/loot items.",
+      "type": "object",
+      "properties": {
+        "chestId": { "type": "string", "description": "Unique identifier matching the document ID." },
+        "name": { "type": "string", "description": "Display name of the custom chest." },
+        "subtitle": { "type": "string", "description": "Short subtitle or flavor text." },
+        "priceCoins": { "type": "integer", "description": "Coin price to open this chest in the shop (0 for free)." },
+        "gradientStartHex": { "type": "string", "description": "Start hex color of the chest gradient (e.g. #FF2E4C)." },
+        "gradientEndHex": { "type": "string", "description": "End hex color of the chest gradient (e.g. #22C55E)." },
+        "gradientDirection": { "type": "string", "description": "Gradient orientation: VERTICAL, HORIZONTAL, or DIAGONAL." },
+        "imageBase64": { "type": "string", "description": "Optional base64-encoded chest icon/photo." },
+        "limitedTime": { "type": "boolean", "description": "Whether this chest is available only for a limited time." },
+        "expiresAtMillis": { "type": "integer", "description": "Epoch timestamp in milliseconds when the chest expires (0 if permanent)." },
+        "lootItemsJson": { "type": "string", "description": "JSON array describing custom rarities, rewards, colors, weights, limited-time flags, and optional item images." },
+        "visibilityScope": { "type": "string", "description": "GLOBAL or PERSONAL." },
+        "active": { "type": "boolean", "description": "Always true while published." },
+        "createdBy": { "type": "string", "description": "Firebase UID of the creator." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." }
+      },
+      "required": [
+        "chestId", "name", "subtitle", "priceCoins", "gradientStartHex", "gradientEndHex",
+        "gradientDirection", "imageBase64", "limitedTime", "expiresAtMillis", "lootItemsJson",
+        "visibilityScope", "active", "createdBy", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerStats" },
+      "description": "Per-user player statistics and high score document."
+    },
+    "/users/{userId}/level_progress/{levelId}": {
+      "schema": { "$ref": "#/entities/LevelProgress" },
+      "description": "Per-user progress records for normal puzzle levels."
+    },
+    "/users/{userId}/wallet/{walletId}": {
+      "schema": { "$ref": "#/entities/PlayerWallet" },
+      "description": "Per-user coin wallet, owned skins, effects, backgrounds, and minigame stats."
+    },
+    "/users/{userId}/personal_rules/{ruleId}": {
+      "schema": { "$ref": "#/entities/GameRulesConfig" },
+      "description": "Owner-only personal rule overrides that apply exclusively to the owner."
+    },
+    "/admin_emails/{emailId}": {
+      "schema": { "$ref": "#/entities/AdminEmail" },
+      "description": "Administrator email allowlist documents keyed by lowercase email."
+    },
+    "/game_config/{configId}": {
+      "schema": { "$ref": "#/entities/GameConfig" },
+      "description": "Global game settings and seasonal events managed by administrators."
+    },
+    "/game_rules/{ruleId}": {
+      "schema": { "$ref": "#/entities/GameRulesConfig" },
+      "description": "Global core game rules and music settings controlled exclusively by the game owner."
+    },
+    "/custom_game_modes/{modeId}": {
+      "schema": { "$ref": "#/entities/CustomGameMode" },
+      "description": "Owner-created custom game modes (GLOBAL or PERSONAL)."
+    },
+    "/custom_difficulties/{difficultyId}": {
+      "schema": { "$ref": "#/entities/CustomDifficulty" },
+      "description": "Owner-created custom difficulty profiles (GLOBAL or PERSONAL)."
+    },
+    "/custom_maps/{mapId}": {
+      "schema": { "$ref": "#/entities/CustomMap" },
+      "description": "Owner-created reusable custom boards and maps (GLOBAL or PERSONAL)."
+    },
+    "/custom_trails/{trailId}": {
+      "schema": { "$ref": "#/entities/CustomTrail" },
+      "description": "Owner-created custom drag trails for the shop and inventory (GLOBAL or PERSONAL)."
+    },
+    "/custom_effects/{effectId}": {
+      "schema": { "$ref": "#/entities/CustomEffect" },
+      "description": "Owner-created custom line-clear explosion effects for the shop and inventory (GLOBAL or PERSONAL)."
+    },
+    "/custom_ranks/{rankId}": {
+      "schema": { "$ref": "#/entities/CustomRank" },
+      "description": "Owner-created custom competitive League ranks and divisions (GLOBAL or PERSONAL)."
+    },
+    "/custom_bosses/{bossId}": {
+      "schema": { "$ref": "#/entities/CustomBoss" },
+      "description": "Owner-created custom Boss Rush bosses with custom faces, attack presets, and enrage phases (GLOBAL or PERSONAL)."
+    },
+    "/world_leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/WorldLeaderboardEntry" },
+      "description": "World leaderboard entries with public non-PII ranking stats."
+    },
+    "/custom_skins/{skinId}": {
+      "schema": { "$ref": "#/entities/CustomSkin" },
+      "description": "Custom block skins uploaded by administrators from the gallery."
+    },
+    "/custom_backgrounds/{backgroundId}": {
+      "schema": { "$ref": "#/entities/CustomBackground" },
+      "description": "Custom board backgrounds uploaded by administrators from the gallery."
+    },
+    "/gifted_chests/{chestId}": {
+      "schema": { "$ref": "#/entities/GiftedChest" },
+      "description": "Custom reward chests sent by administrators to specific Gmail recipients."
+    },
+    "/custom_levels/{levelId}": {
+      "schema": { "$ref": "#/entities/CustomLevel" },
+      "description": "Admin-created tilemap levels playable by all users in Adventure Mode."
+    },
+    "/custom_pieces/{pieceId}": {
+      "schema": { "$ref": "#/entities/CustomPiece" },
+      "description": "Admin-created custom block pieces with custom shapes, scales, and normal pool toggle."
+    },
+    "/custom_chests/{chestId}": {
+      "schema": { "$ref": "#/entities/CustomChest" },
+      "description": "Admin- or owner-created custom chests with gradient colors, custom rarities, loot tables, images, and optional limited-time duration."
+    }
+  }
+}

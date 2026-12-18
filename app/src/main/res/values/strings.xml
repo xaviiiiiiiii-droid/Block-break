@@ -1,0 +1,212 @@
+<resources>
+    <string name="app_name">Block Blast</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_title">BLOCK BLAST</string>
+    <string name="auth_subtitle">Encaja bloques, despeja líneas y supera tu mejor puntuación en la nube.</string>
+    <string name="auth_button_google">Iniciar sesión con Google</string>
+    <string name="auth_signing_in">Conectando…</string>
+    <string name="auth_hero_cd">Ilustración de bloques luminosos de Block Blast</string>
+
+    <!-- Menu Screen -->
+    <string name="menu_best_score_label">MEJOR PUNTUACIÓN</string>
+    <string name="menu_lines_cleared_label">Líneas</string>
+    <string name="menu_games_played_label">Partidas</string>
+    <string name="menu_normal_mode">Modo normal</string>
+    <string name="menu_normal_mode_subtitle">Partida clásica sin fin. Consigue tu mejor récord.</string>
+    <string name="menu_adventure_mode">Modo aventura</string>
+    <string name="menu_adventure_mode_subtitle">Supera los 6 niveles con metas y gemas.</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_settings_subtitle">Música, sonidos, vibración y cuenta</string>
+    <string name="menu_levels_progress">%1$d / %2$d completados</string>
+    <string name="menu_level_card_title">Nivel %1$d</string>
+    <string name="menu_level_locked">Bloqueado</string>
+    <string name="menu_how_to_play">Cómo jugar</string>
+    <string name="menu_sign_out">Cerrar sesión</string>
+    <string name="menu_retry">Reintentar</string>
+    <string name="menu_play_now">Jugar</string>
+    <string name="menu_tab_shop">Tienda</string>
+    <string name="menu_tab_inventory">Inventario</string>
+    <string name="menu_tab_competitive">Competitivo</string>
+    <string name="menu_competitive_sheet_title">Competitivo y Progreso</string>
+    <string name="menu_competitive_sheet_subtitle">Tu liga, logros desbloqueados y ranking global</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_audio_section">Audio y respuesta</string>
+    <string name="settings_music">Música de fondo</string>
+    <string name="settings_sfx">Efectos de sonido</string>
+    <string name="settings_haptics">Vibración al jugar</string>
+    <string name="settings_help_section">Ayuda</string>
+    <string name="settings_account_section">Cuenta</string>
+    <string name="settings_signed_in_as">Conectado como %1$s</string>
+
+    <!-- Game Screen -->
+    <string name="game_current_score">PUNTUACIÓN</string>
+    <string name="game_best_score">MEJOR</string>
+    <string name="game_goal_score">META: %1$d pts</string>
+    <string name="game_goal_gems">GEMAS: %1$d / %2$d</string>
+    <string name="game_combo_badge">COMBO x%1$d</string>
+    <string name="game_back">Volver al menú</string>
+    <string name="game_restart">Reiniciar</string>
+    <string name="game_tap_hint">Arrastra una pieza al tablero</string>
+    <string name="game_over_title">¡Sin movimientos!</string>
+    <string name="game_over_new_record">¡NUEVO RÉCORD!</string>
+    <string name="game_over_final_score">Puntuación final</string>
+    <string name="game_over_play_again">Jugar de nuevo</string>
+    <string name="game_over_menu">Menú</string>
+    <string name="level_complete_title">¡Nivel %1$d completado!</string>
+    <string name="level_complete_next">Siguiente nivel</string>
+    <string name="level_complete_replay">Repetir</string>
+
+    <!-- How to play dialog -->
+    <string name="guide_title">Cómo jugar a Block Blast</string>
+    <string name="guide_step_1">1. Arrastra cualquiera de las 3 piezas hacia el tablero de 8×8.</string>
+    <string name="guide_step_2">2. Completa filas o columnas enteras para hacerlas explotar y sumar puntos.</string>
+    <string name="guide_step_3">3. Encadena explosiones seguidas para multiplicar tu puntuación con Combos.</string>
+    <string name="guide_step_4">4. En Niveles Normales, cumple la meta de puntos o recoge todas las gemas brillantes.</string>
+    <string name="guide_close">¡Entendido!</string>
+
+    <!-- Admin Panel & In-Game Admin -->
+    <string name="menu_admin_panel">Panel de administración</string>
+    <string name="menu_admin_panel_subtitle">Herramientas exclusivas para administradores</string>
+    <string name="admin_panel_title">Panel de administración</string>
+    <string name="admin_admins_section">Administradores (Gmail)</string>
+    <string name="admin_root_badge">Principal</string>
+    <string name="admin_email_hint">nuevo.admin@gmail.com</string>
+    <string name="admin_add_email_button">Agregar Gmail de administrador</string>
+    <string name="admin_email_invalid">Ingresa un correo Gmail válido.</string>
+    <string name="admin_email_added">Administrador agregado correctamente.</string>
+    <string name="admin_options_section">Opciones de administrador</string>
+    <string name="admin_global_multiplier">Multiplicador base de puntos</string>
+    <string name="admin_unlock_all_levels">Desbloquear todos los niveles</string>
+    <string name="admin_tools_section">Pruebas y puntuación</string>
+    <string name="admin_set_best_score">Fijar mejor puntuación</string>
+    <string name="admin_apply_score">Aplicar</string>
+    <string name="admin_reset_stats">Reiniciar mi progreso</string>
+    <string name="game_admin_button">Admin</string>
+    <string name="game_admin_sheet_title">Herramientas de administrador</string>
+    <string name="game_admin_multiplier_label">Multiplicador de partida</string>
+    <string name="game_admin_choose_slot">Elige ranura y selecciona la pieza:</string>
+    <string name="game_admin_quick_actions">Acciones rápidas</string>
+    <string name="game_admin_add_500">+500 pts</string>
+    <string name="game_admin_clear_board">Limpiar tablero</string>
+    <string name="game_admin_win_level">Completar nivel</string>
+
+    <!-- World Leaderboard -->
+    <string name="menu_world_leaderboard">Puntuación mundial</string>
+    <string name="menu_world_leaderboard_subtitle">Mayor puntaje, mayor línea, mayor partida y más</string>
+    <string name="leaderboard_title">Puntuación mundial</string>
+    <string name="leaderboard_your_rank">Tu posición: #%1$d</string>
+    <string name="leaderboard_unranked">Juega una partida para entrar al ranking</string>
+    <string name="leaderboard_empty">Aún no hay registros mundiales.</string>
+    <string name="leaderboard_cat_best_score">Mayor puntaje</string>
+    <string name="leaderboard_cat_best_line">Mayor línea</string>
+    <string name="leaderboard_cat_best_match">Mayor partida</string>
+    <string name="leaderboard_cat_total_lines">Total líneas</string>
+    <string name="leaderboard_cat_games">Partidas</string>
+    <string name="leaderboard_you_tag">(Tú)</string>
+
+    <!-- Minigames, Coins, Shop & Chests -->
+    <string name="menu_minigames">Minijuegos</string>
+    <string name="menu_minigames_subtitle">Modo Jefe, Bombas, Gravedad, Caos 10×10 y más</string>
+    <string name="menu_shop">Tienda de skins</string>
+    <string name="menu_shop_subtitle">Compra y equipa skins con tus monedas</string>
+    <string name="minigames_title">Minijuegos</string>
+    <string name="minigame_blitz_title">Contrarreloj</string>
+    <string name="minigame_blitz_desc">Suma tantos puntos como puedas antes de que acabe el reloj.</string>
+    <string name="minigame_gems_title">Cazagemas Express</string>
+    <string name="minigame_gems_desc">Recoge 8 gemas en un máximo de 18 jugadas.</string>
+    <string name="minigame_mini6_title">Tablero Relámpago 6×6</string>
+    <string name="minigame_mini6_desc">Tablero compacto 6×6 de ritmo rápido y combos.</string>
+    <string name="minigame_bombs_title">Desactivar Bombas</string>
+    <string name="minigame_bombs_desc">Limpia líneas sobre las bombas antes de que su contador llegue a 0.</string>
+    <string name="minigame_gravity_title">Gravedad Loca</string>
+    <string name="minigame_gravity_desc">Todos los bloques caen al fondo tras cada jugada creando cascadas.</string>
+    <string name="minigame_shifting_gravity_title">Gravedad Cambiante</string>
+    <string name="minigame_shifting_gravity_desc">Cada 5 jugadas la gravedad rota (↓ ← ↑ →) y todos los bloques se deslizan en cascada.</string>
+    <string name="settings_combo_scale">Escala musical por combo</string>
+    <string name="settings_combo_scale_subtitle">Sube el tono Do → Si con cada combo seguido</string>
+    <string name="minigame_chaos_title">Caos Gigante 10×10</string>
+    <string name="minigame_chaos_desc">Tablero colosal de 10×10 con multiplicador ×2 automático.</string>
+    <string name="shop_title">Tienda de skins</string>
+    <string name="shop_builtin_section">Skins clásicas</string>
+    <string name="shop_custom_section">Skins exclusivas de administrador</string>
+    <string name="shop_equip">Equipar</string>
+    <string name="shop_equipped">Equipada</string>
+    <string name="shop_buy">Comprar</string>
+    <string name="shop_not_enough_coins">Te faltan monedas</string>
+    <string name="shop_unlimited">Ilimitada</string>
+    <string name="chest_won_title">¡Has encontrado un cofre!</string>
+    <string name="chest_tap_open">Toca para abrir y descubrir tus monedas</string>
+    <string name="chest_open_button">¡Abrir cofre!</string>
+    <string name="chest_collect_button">¡Recoger monedas!</string>
+    <string name="admin_skins_section">Crear skin personalizada</string>
+    <string name="admin_skin_name_hint">Nombre de la skin</string>
+    <string name="admin_skin_price_hint">Precio (monedas)</string>
+    <string name="admin_skin_upload_button">Subir skin a la tienda</string>
+    <string name="admin_delete_skins_button">Eliminar skins</string>
+    <string name="admin_manage_all_skins_button">Ver y eliminar todas las skins</string>
+    <string name="admin_delete_skins_dialog_title">Eliminar skins</string>
+    <string name="admin_close_dialog">Cerrar</string>
+
+    <!-- Inventory & Admin Gift Chest -->
+    <string name="menu_inventory">Inventario</string>
+    <string name="menu_inventory_subtitle">Tus skins, trails, explosiones exclusivas y fondos</string>
+    <string name="inventory_title">Mi Inventario</string>
+    <string name="admin_gift_chest_button">Dar cofre</string>
+
+    <!-- Achievements, Leagues & Boss Rush -->
+    <string name="menu_achievements">Logros e Insignias</string>
+    <string name="menu_achievements_subtitle">Desbloquea insignias y gana monedas</string>
+    <string name="achievements_title">Logros e Insignias</string>
+    <string name="menu_leagues">Liga Competitiva</string>
+    <string name="menu_leagues_subtitle">Sube divisiones, desbloquea marcos y reclama premios</string>
+    <string name="leagues_title">Liga y Divisiones</string>
+    <string name="menu_boss_rush">Modo Jefe (Boss Rush)</string>
+    <string name="menu_boss_rush_subtitle">Completa líneas para disparar bloques al jefe</string>
+    <string name="game_admin_damage_boss">Dañar jefe (-200 HP)</string>
+    <string name="game_admin_defuse_bombs">Desactivar bombas</string>
+    <string name="game_admin_add_time">+15s tiempo</string>
+
+    <!-- Tilemap Level Creator & Custom Levels -->
+    <string name="admin_level_creator_section">Creador de niveles (Tilemap)</string>
+    <string name="admin_create_level_button">Crear nivel</string>
+    <string name="admin_manage_levels_button">Ver y eliminar niveles</string>
+    <string name="level_editor_title">Crear nivel (Tilemap)</string>
+    <string name="level_editor_publish">Publicar nivel</string>
+    <string name="manage_levels_title">Ver y eliminar niveles</string>
+    <string name="adventure_special_levels">Niveles Especiales (Tiempo límite)</string>
+    <string name="adventure_custom_levels">Niveles Personalizados</string>
+    <string name="adventure_normal_levels">Niveles Normales</string>
+    <string name="adventure_classic_levels">Niveles de Aventura</string>
+
+    <!-- Custom Piece Creator & Level Placement -->
+    <string name="admin_piece_creator_section">Creador de piezas personalizadas</string>
+    <string name="admin_create_piece_button">Crear pieza</string>
+    <string name="admin_manage_pieces_button">Ver y eliminar piezas</string>
+    <string name="piece_editor_title">Crear pieza personalizada</string>
+    <string name="piece_editor_publish">Guardar pieza</string>
+    <string name="manage_pieces_title">Piezas personalizadas</string>
+    <string name="level_placement_title">Categoría del nivel</string>
+    <string name="level_placement_custom">Niveles personalizados</string>
+    <string name="level_placement_normal">Niveles normales</string>
+    <string name="level_placement_adventure">Niveles de aventura</string>
+
+    <!-- In-Game Admin 3-Mode Piece Spawner & Powers -->
+    <string name="admin_spawner_manual">Manual</string>
+    <string name="admin_spawner_auto">Auto (3)</string>
+    <string name="admin_spawner_random">Random %</string>
+    <string name="admin_spawner_apply_auto">OK · Poner las 3 piezas</string>
+    <string name="admin_spawner_apply_random">Aplicar Random %</string>
+    <string name="admin_spawner_clear_override">Volver a normal</string>
+
+    <!-- Owner Panel de reglas -->
+    <string name="menu_rules_panel">Panel de reglas</string>
+    <string name="rules_panel_title">Panel de reglas</string>
+    <string name="rules_panel_owner_badge">PROPIETARIO</string>
+    <string name="rules_scope_global">Global (Todos)</string>
+    <string name="rules_scope_personal">Solo para mí</string>
+    <string name="rules_save_global">Guardar Reglas Globales</string>
+    <string name="rules_save_personal">Guardar Reglas Solo para mí</string>
+    <string name="rules_launch_match">¡Lanzar Partida Ahora!</string>
+</resources>

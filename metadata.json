@@ -1,0 +1,6 @@
+{
+  "name": "Block Blast",
+  "description": "Juego de puzles de bloques con modo infinito, niveles normales y registro de puntuación.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

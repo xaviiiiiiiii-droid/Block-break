@@ -1,0 +1,1622 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailId(emailId) {
+      return emailId is string &&
+             emailId.size() >= 5 &&
+             emailId.size() <= 120 &&
+             emailId.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function hasVerifiedEmail() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email is string;
+    }
+
+    function isRootAdmin() {
+      return hasVerifiedEmail() &&
+             request.auth.token.email.lower() == 'xavicharro3000@gmail.com';
+    }
+
+    function isAdmin() {
+      return isRootAdmin() ||
+             (hasVerifiedEmail() &&
+              exists(/databases/$(database)/documents/admin_emails/$(request.auth.token.email.lower())));
+    }
+
+    function isValidPlayerStats(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 80 &&
+             data.bestEndlessScore is int &&
+             data.bestEndlessScore >= 0 &&
+             data.bestEndlessScore <= 10000000 &&
+             data.totalGamesPlayed is int &&
+             data.totalGamesPlayed >= 0 &&
+             data.totalGamesPlayed <= 1000000 &&
+             data.totalLinesCleared is int &&
+             data.totalLinesCleared >= 0 &&
+             data.totalLinesCleared <= 10000000 &&
+             data.highestUnlockedLevel is int &&
+             data.highestUnlockedLevel >= 1 &&
+             data.highestUnlockedLevel <= 6 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidLevelProgress(data) {
+      return data.levelNumber is int &&
+             data.levelNumber >= 1 &&
+             data.levelNumber <= 6 &&
+             data.completed is bool &&
+             data.bestScore is int &&
+             data.bestScore >= 0 &&
+             data.bestScore <= 10000000 &&
+             data.stars is int &&
+             data.stars >= 0 &&
+             data.stars <= 3 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidAdminEmail(data, emailId) {
+      return data.email is string &&
+             data.email == emailId &&
+             isValidEmailId(data.email) &&
+             data.addedBy is string &&
+             data.addedBy == request.auth.uid &&
+             data.addedBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidGameConfig(data) {
+      return data.defaultMultiplier is int &&
+             data.defaultMultiplier >= 1 &&
+             data.defaultMultiplier <= 50 &&
+             data.unlockAllLevels is bool &&
+             (!('hiddenSkinIds' in data) || (data.hiddenSkinIds is list && data.hiddenSkinIds.size() <= 20)) &&
+             (!('hiddenBackgroundIds' in data) || (data.hiddenBackgroundIds is list && data.hiddenBackgroundIds.size() <= 20)) &&
+             (!('eventName' in data) || (data.eventName is string && data.eventName.size() <= 60)) &&
+             (!('coinMultiplier' in data) || (data.coinMultiplier is int && data.coinMultiplier >= 1 && data.coinMultiplier <= 10)) &&
+             (!('chestDenominator' in data) || (data.chestDenominator is int && data.chestDenominator >= 1 && data.chestDenominator <= 30)) &&
+             (!('eventScoreMultiplier' in data) || (data.eventScoreMultiplier is int && data.eventScoreMultiplier >= 1 && data.eventScoreMultiplier <= 10)) &&
+             (!('announcementText' in data) || (data.announcementText is string && data.announcementText.size() <= 140)) &&
+             (!('bossHpPercent' in data) || (data.bossHpPercent is int && data.bossHpPercent >= 50 && data.bossHpPercent <= 300)) &&
+             (!('blitzDurationSec' in data) || (data.blitzDurationSec is int && data.blitzDurationSec >= 20 && data.blitzDurationSec <= 180)) &&
+             (!('startingCombo' in data) || (data.startingCombo is int && data.startingCombo >= 0 && data.startingCombo <= 10)) &&
+             (!('customPiecesEnabled' in data) || data.customPiecesEnabled is bool) &&
+             data.updatedBy is string &&
+             data.updatedBy == request.auth.uid &&
+             data.updatedBy.size() <= 128 &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidWorldLeaderboardEntry(data, userId) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId == userId &&
+             data.userId.size() <= 128 &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 80 &&
+             data.published is bool &&
+             data.published == true &&
+             data.bestEndlessScore is int &&
+             data.bestEndlessScore >= 0 &&
+             data.bestEndlessScore <= 10000000 &&
+             data.bestLineClear is int &&
+             data.bestLineClear >= 0 &&
+             data.bestLineClear <= 16 &&
+             data.bestMatchLines is int &&
+             data.bestMatchLines >= 0 &&
+             data.bestMatchLines <= 100000 &&
+             data.bestCombo is int &&
+             data.bestCombo >= 0 &&
+             data.bestCombo <= 1000 &&
+             data.totalLinesCleared is int &&
+             data.totalLinesCleared >= 0 &&
+             data.totalLinesCleared <= 10000000 &&
+             data.totalGamesPlayed is int &&
+             data.totalGamesPlayed >= 0 &&
+             data.totalGamesPlayed <= 1000000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidPlayerWallet(data) {
+      return data.coins is int &&
+             data.coins >= 0 &&
+             data.coins <= 100000000 &&
+             data.ownedSkinIds is list &&
+             data.ownedSkinIds.size() >= 1 &&
+             data.ownedSkinIds.size() <= 100 &&
+             data.ownedSkinIds[0] is string &&
+             data.equippedSkinId is string &&
+             data.equippedSkinId.size() >= 1 &&
+             data.equippedSkinId.size() <= 80 &&
+             (!('ownedEffectIds' in data) || (data.ownedEffectIds is list && data.ownedEffectIds.size() >= 1 && data.ownedEffectIds.size() <= 100 && data.ownedEffectIds[0] is string)) &&
+             (!('equippedEffectId' in data) || (data.equippedEffectId is string && data.equippedEffectId.size() >= 1 && data.equippedEffectId.size() <= 80)) &&
+             (!('ownedTrailIds' in data) || (data.ownedTrailIds is list && data.ownedTrailIds.size() >= 1 && data.ownedTrailIds.size() <= 100 && data.ownedTrailIds[0] is string)) &&
+             (!('equippedTrailId' in data) || (data.equippedTrailId is string && data.equippedTrailId.size() >= 1 && data.equippedTrailId.size() <= 80)) &&
+             (!('ownedBackgroundIds' in data) || (data.ownedBackgroundIds is list && data.ownedBackgroundIds.size() >= 1 && data.ownedBackgroundIds.size() <= 100 && data.ownedBackgroundIds[0] is string)) &&
+             (!('equippedBackgroundId' in data) || (data.equippedBackgroundId is string && data.equippedBackgroundId.size() >= 1 && data.equippedBackgroundId.size() <= 80)) &&
+             data.chestsOpened is int &&
+             data.chestsOpened >= 0 &&
+             data.chestsOpened <= 1000000 &&
+             data.minigamesPlayed is int &&
+             data.minigamesPlayed >= 0 &&
+             data.minigamesPlayed <= 1000000 &&
+             data.bestBlitzScore is int &&
+             data.bestBlitzScore >= 0 &&
+             data.bestBlitzScore <= 10000000 &&
+             data.bestComboModeScore is int &&
+             data.bestComboModeScore >= 0 &&
+             data.bestComboModeScore <= 10000000 &&
+             data.gemRushWins is int &&
+             data.gemRushWins >= 0 &&
+             data.gemRushWins <= 1000000 &&
+             (!('bestBombDefusalScore' in data) || (data.bestBombDefusalScore is int && data.bestBombDefusalScore >= 0 && data.bestBombDefusalScore <= 10000000)) &&
+             (!('bestGravityScore' in data) || (data.bestGravityScore is int && data.bestGravityScore >= 0 && data.bestGravityScore <= 10000000)) &&
+             (!('bestChaosScore' in data) || (data.bestChaosScore is int && data.bestChaosScore >= 0 && data.bestChaosScore <= 10000000)) &&
+             (!('unlockedAchievementIds' in data) || (data.unlockedAchievementIds is list && data.unlockedAchievementIds.size() <= 120)) &&
+             (!('equippedBadgeId' in data) || (data.equippedBadgeId is string && data.equippedBadgeId.size() <= 80)) &&
+             (!('bossesDefeated' in data) || (data.bossesDefeated is int && data.bossesDefeated >= 0 && data.bossesDefeated <= 1000000)) &&
+             (!('bestBossRound' in data) || (data.bestBossRound is int && data.bestBossRound >= 0 && data.bestBossRound <= 10000)) &&
+             (!('completedCustomLevelIds' in data) || (data.completedCustomLevelIds is list && data.completedCustomLevelIds.size() <= 100)) &&
+             (!('completedBossIds' in data) || (data.completedBossIds is list && data.completedBossIds.size() <= 100)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidCustomSkin(data, skinId) {
+      return data.skinId is string &&
+             data.skinId == skinId &&
+             data.skinId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 50 &&
+             data.priceCoins is int &&
+             data.priceCoins >= 0 &&
+             data.priceCoins <= 1000000 &&
+             data.active is bool &&
+             data.active == true &&
+             data.limitedTime is bool &&
+             data.expiresAtMillis is int &&
+             data.expiresAtMillis >= 0 &&
+             data.packMode is bool &&
+             data.imageBase64s is list &&
+             data.imageBase64s.size() >= 1 &&
+             data.imageBase64s.size() <= 7 &&
+             data.imageBase64s[0] is string &&
+             data.imageBase64s[0].size() >= 10 &&
+             data.imageBase64s[0].size() <= 90000 &&
+             data.createdBy is string &&
+             data.createdBy == request.auth.uid &&
+             data.createdBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidCustomBackground(data, backgroundId) {
+      return data.backgroundId is string &&
+             data.backgroundId == backgroundId &&
+             data.backgroundId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 50 &&
+             data.priceCoins is int &&
+             data.priceCoins >= 0 &&
+             data.priceCoins <= 1000000 &&
+             data.active is bool &&
+             data.active == true &&
+             data.limitedTime is bool &&
+             data.expiresAtMillis is int &&
+             data.expiresAtMillis >= 0 &&
+             data.imageBase64 is string &&
+             data.imageBase64.size() >= 10 &&
+             data.imageBase64.size() <= 140000 &&
+             data.createdBy is string &&
+             data.createdBy == request.auth.uid &&
+             data.createdBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidGiftedChest(data, chestId) {
+      return data.chestId is string &&
+             data.chestId == chestId &&
+             data.chestId.size() <= 128 &&
+             data.recipientEmail is string &&
+             isValidEmailId(data.recipientEmail) &&
+             data.tier is string &&
+             data.tier in ['SMALL', 'MEDIUM', 'JACKPOT'] &&
+             data.coins is int &&
+             data.coins >= 0 &&
+             data.coins <= 100000 &&
+             data.skinId is string &&
+             data.skinId.size() <= 80 &&
+             data.effectId is string &&
+             data.effectId.size() <= 80 &&
+             data.trailId is string &&
+             data.trailId.size() <= 80 &&
+             data.backgroundId is string &&
+             data.backgroundId.size() <= 80 &&
+             data.unlockedSummary is string &&
+             data.unlockedSummary.size() <= 160 &&
+             data.note is string &&
+             data.note.size() <= 100 &&
+             data.sentByEmail is string &&
+             data.sentByEmail.size() <= 120 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidCustomLevel(data, levelId) {
+      return data.levelId is string &&
+             data.levelId == levelId &&
+             data.levelId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 50 &&
+             data.subtitle is string &&
+             data.subtitle.size() <= 120 &&
+             data.mode in ['CLASSIC', 'GRAVITY', 'MINI_6X6', 'CHAOS_10X10', 'BOMBS_MODE'] &&
+             data.boardSize in [6, 8, 10, 12] &&
+             data.goalType in ['GEMS', 'SCORE', 'LINES', 'BOMBS', 'ICE', 'CLEAR_ALL'] &&
+             data.goalTarget is int &&
+             data.goalTarget >= 0 &&
+             data.goalTarget <= 1000000 &&
+             data.timeLimitSec is int &&
+             data.timeLimitSec >= 0 &&
+             data.timeLimitSec <= 3600 &&
+             data.moveLimit is int &&
+             data.moveLimit >= 0 &&
+             data.moveLimit <= 500 &&
+             data.rewardCoins is int &&
+             data.rewardCoins >= 0 &&
+             data.rewardCoins <= 50000 &&
+             data.rewardChest is bool &&
+             data.rewardSkinId is string &&
+             data.rewardSkinId.size() <= 80 &&
+             data.rewardCosmeticKind in ['', 'SKIN', 'EFFECT', 'TRAIL', 'BACKGROUND'] &&
+             data.limitedTime is bool &&
+             data.expiresAtMillis is int &&
+             data.expiresAtMillis >= 0 &&
+             data.tilemapData is string &&
+             data.tilemapData.size() >= 10 &&
+             data.tilemapData.size() <= 1500 &&
+             (!('placementCategory' in data) || data.placementCategory in ['CUSTOM', 'NORMAL', 'ADVENTURE']) &&
+             (!('unlockAfterLevel' in data) || (data.unlockAfterLevel is int && data.unlockAfterLevel >= 0 && data.unlockAfterLevel <= 20)) &&
+             data.active is bool &&
+             data.active == true &&
+             data.createdBy is string &&
+             data.createdBy == request.auth.uid &&
+             data.createdBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidCustomPiece(data, pieceId) {
+      return data.pieceId is string &&
+             data.pieceId == pieceId &&
+             data.pieceId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 40 &&
+             data.colorIndex is int &&
+             data.colorIndex >= 0 &&
+             data.colorIndex <= 6 &&
+             data.scale is int &&
+             data.scale >= 1 &&
+             data.scale <= 3 &&
+             data.rows is int &&
+             data.rows >= 1 &&
+             data.rows <= 10 &&
+             data.cols is int &&
+             data.cols >= 1 &&
+             data.cols <= 10 &&
+             data.cellsData is string &&
+             data.cellsData.size() >= 3 &&
+             data.cellsData.size() <= 900 &&
+             data.includeInNormalPool is bool &&
+             data.active is bool &&
+             data.active == true &&
+             data.createdBy is string &&
+             data.createdBy == request.auth.uid &&
+             data.createdBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidGameRulesConfig(data) {
+      return data.personalOverrideEnabled is bool &&
+             data.customGameTitle is string &&
+             data.customGameTitle.size() <= 40 &&
+             data.musicTrackId in ['CLASSIC', 'ARCADE_NEON', 'LOFI_CHILL', 'BOSS_EPIC', 'RETRO_8BIT', 'COSMIC_SPACE', 'SILENT'] &&
+             data.musicTempoPercent is int &&
+             data.musicTempoPercent >= 70 &&
+             data.musicTempoPercent <= 150 &&
+             data.musicVolumePercent is int &&
+             data.musicVolumePercent >= 0 &&
+             data.musicVolumePercent <= 100 &&
+             data.sfxPitchPercent is int &&
+             data.sfxPitchPercent >= 70 &&
+             data.sfxPitchPercent <= 150 &&
+             data.defaultBoardSize is int &&
+             data.defaultBoardSize >= 6 &&
+             data.defaultBoardSize <= 12 &&
+             data.traySize is int &&
+             data.traySize >= 2 &&
+             data.traySize <= 4 &&
+             data.pointsPerBlock is int &&
+             data.pointsPerBlock >= 1 &&
+             data.pointsPerBlock <= 500 &&
+             data.pointsPerLine is int &&
+             data.pointsPerLine >= 5 &&
+             data.pointsPerLine <= 1000 &&
+             data.emptyBoardBonus is int &&
+             data.emptyBoardBonus >= 0 &&
+             data.emptyBoardBonus <= 5000 &&
+             data.comboScalePercent is int &&
+             data.comboScalePercent >= 50 &&
+             data.comboScalePercent <= 500 &&
+             data.keepComboOnNoClear is bool &&
+             data.globalGravityEnabled is bool &&
+             data.allowPieceRotation is bool &&
+             data.autoRescueEnabled is bool &&
+             data.maxPieceDimension is int &&
+             data.maxPieceDimension >= 2 &&
+             data.maxPieceDimension <= 10 &&
+             data.coinsPerLine is int &&
+             data.coinsPerLine >= 0 &&
+             data.coinsPerLine <= 50 &&
+             data.goldBlockChancePercent is int &&
+             data.goldBlockChancePercent >= 0 &&
+             data.goldBlockChancePercent <= 50 &&
+             data.bombSpawnEnabled is bool &&
+             data.bombSpawnIntervalMoves is int &&
+             data.bombSpawnIntervalMoves >= 2 &&
+             data.bombSpawnIntervalMoves <= 15 &&
+             data.activeMapId is string &&
+             data.activeMapId.size() <= 128 &&
+             data.activeDifficultyId is string &&
+             data.activeDifficultyId.size() <= 128 &&
+             data.updatedBy is string &&
+             data.updatedBy == request.auth.uid &&
+             data.updatedBy.size() <= 128 &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidCustomGameMode(data, modeId) {
+      return data.modeId is string &&
+             data.modeId == modeId &&
+             data.modeId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 40 &&
+             data.subtitle is string &&
+             data.subtitle.size() <= 120 &&
+             data.accentHex is string &&
+             data.accentHex.size() >= 4 &&
+             data.accentHex.size() <= 10 &&
+             data.boardSize is int &&
+             data.boardSize >= 6 &&
+             data.boardSize <= 12 &&
+             data.mapId is string &&
+             data.mapId.size() <= 128 &&
+             data.difficultyId is string &&
+             data.difficultyId.size() <= 128 &&
+             data.gravityEnabled is bool &&
+             data.allowRotation is bool &&
+             data.bombsEnabled is bool &&
+             data.keepCombo is bool &&
+             data.autoRescue is bool &&
+             data.traySize is int &&
+             data.traySize >= 2 &&
+             data.traySize <= 4 &&
+             data.timeLimitSec is int &&
+             data.timeLimitSec >= 0 &&
+             data.timeLimitSec <= 3600 &&
+             data.moveLimit is int &&
+             data.moveLimit >= 0 &&
+             data.moveLimit <= 500 &&
+             data.targetScore is int &&
+             data.targetScore >= 0 &&
+             data.targetScore <= 1000000 &&
+             data.targetGems is int &&
+             data.targetGems >= 0 &&
+             data.targetGems <= 40 &&
+             data.targetLines is int &&
+             data.targetLines >= 0 &&
+             data.targetLines <= 500 &&
+             data.scoreMultiplier is int &&
+             data.scoreMultiplier >= 1 &&
+             data.scoreMultiplier <= 20 &&
+             data.coinMultiplier is int &&
+             data.coinMultiplier >= 1 &&
+             data.coinMultiplier <= 10 &&
+             data.pointsPerBlock is int &&
+             data.pointsPerBlock >= 1 &&
+             data.pointsPerBlock <= 500 &&
+             data.pointsPerLine is int &&
+             data.pointsPerLine >= 5 &&
+             data.pointsPerLine <= 1000 &&
+             data.visibilityScope in ['GLOBAL', 'PERSONAL'] &&
+             data.active is bool &&
+             data.active == true &&
+             data.createdBy is string &&
+             data.createdBy == request.auth.uid &&
+             data.createdBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidCustomDifficulty(data, difficultyId) {
+      return data.difficultyId is string &&
+             data.difficultyId == difficultyId &&
+             data.difficultyId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 36 &&
+             data.subtitle is string &&
+             data.subtitle.size() <= 100 &&
+             data.accentHex is string &&
+             data.accentHex.size() >= 4 &&
+             data.accentHex.size() <= 10 &&
+             data.smartFitPercent is int &&
+             data.smartFitPercent >= 0 &&
+             data.smartFitPercent <= 100 &&
+             data.scoreMultiplier is int &&
+             data.scoreMultiplier >= 1 &&
+             data.scoreMultiplier <= 10 &&
+             data.coinMultiplier is int &&
+             data.coinMultiplier >= 1 &&
+             data.coinMultiplier <= 10 &&
+             data.maxPieceDim is int &&
+             data.maxPieceDim >= 2 &&
+             data.maxPieceDim <= 10 &&
+             data.startingTrashBlocks is int &&
+             data.startingTrashBlocks >= 0 &&
+             data.startingTrashBlocks <= 24 &&
+             data.bombTurns is int &&
+             data.bombTurns >= 0 &&
+             data.bombTurns <= 15 &&
+             data.gravityEnabled is bool &&
+             data.timeLimitSec is int &&
+             data.timeLimitSec >= 0 &&
+             data.timeLimitSec <= 600 &&
+             data.visibilityScope in ['GLOBAL', 'PERSONAL'] &&
+             data.active is bool &&
+             data.active == true &&
+             data.createdBy is string &&
+             data.createdBy == request.auth.uid &&
+             data.createdBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidCustomMap(data, mapId) {
+      return data.mapId is string &&
+             data.mapId == mapId &&
+             data.mapId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 40 &&
+             data.subtitle is string &&
+             data.subtitle.size() <= 100 &&
+             data.boardSize is int &&
+             data.boardSize >= 6 &&
+             data.boardSize <= 12 &&
+             data.tilemapData is string &&
+             data.tilemapData.size() >= 10 &&
+             data.tilemapData.size() <= 1500 &&
+             data.visibilityScope in ['GLOBAL', 'PERSONAL'] &&
+             data.active is bool &&
+             data.active == true &&
+             data.createdBy is string &&
+             data.createdBy == request.auth.uid &&
+             data.createdBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidCustomTrail(data, trailId) {
+      return data.trailId is string &&
+             data.trailId == trailId &&
+             data.trailId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 40 &&
+             data.description is string &&
+             data.description.size() <= 120 &&
+             data.baseStyle in ['SPARKLE', 'NEON', 'FIRE', 'RAINBOW', 'GALAXY'] &&
+             data.primaryHex is string &&
+             data.primaryHex.size() >= 4 &&
+             data.primaryHex.size() <= 10 &&
+             data.secondaryHex is string &&
+             data.secondaryHex.size() >= 4 &&
+             data.secondaryHex.size() <= 10 &&
+             data.priceCoins is int &&
+             data.priceCoins >= 0 &&
+             data.priceCoins <= 1000000 &&
+             data.exclusive is bool &&
+             data.visibilityScope in ['GLOBAL', 'PERSONAL'] &&
+             data.active is bool &&
+             data.active == true &&
+             data.createdBy is string &&
+             data.createdBy == request.auth.uid &&
+             data.createdBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidCustomEffect(data, effectId) {
+      return data.effectId is string &&
+             data.effectId == effectId &&
+             data.effectId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 40 &&
+             data.description is string &&
+             data.description.size() <= 120 &&
+             data.baseStyle in ['CLASSIC', 'LASER', 'FIREWORKS', 'PIXEL', 'CONFETTI', 'SUPERNOVA', 'BLACK_HOLE', 'RAINBOW_LIGHTNING'] &&
+             data.primaryHex is string &&
+             data.primaryHex.size() >= 4 &&
+             data.primaryHex.size() <= 10 &&
+             data.secondaryHex is string &&
+             data.secondaryHex.size() >= 4 &&
+             data.secondaryHex.size() <= 10 &&
+             data.priceCoins is int &&
+             data.priceCoins >= 0 &&
+             data.priceCoins <= 1000000 &&
+             data.exclusive is bool &&
+             data.visibilityScope in ['GLOBAL', 'PERSONAL'] &&
+             data.active is bool &&
+             data.active == true &&
+             data.createdBy is string &&
+             data.createdBy == request.auth.uid &&
+             data.createdBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidCustomRank(data, rankId) {
+      return data.rankId is string &&
+             data.rankId == rankId &&
+             data.rankId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 36 &&
+             data.tagline is string &&
+             data.tagline.size() <= 80 &&
+             data.minLp is int &&
+             data.minLp >= 0 &&
+             data.minLp <= 999999 &&
+             data.primaryHex is string &&
+             data.primaryHex.size() >= 4 &&
+             data.primaryHex.size() <= 10 &&
+             data.secondaryHex is string &&
+             data.secondaryHex.size() >= 4 &&
+             data.secondaryHex.size() <= 10 &&
+             data.rewardCoins is int &&
+             data.rewardCoins >= 0 &&
+             data.rewardCoins <= 50000 &&
+             data.visibilityScope in ['GLOBAL', 'PERSONAL'] &&
+             data.active is bool &&
+             data.active == true &&
+             data.createdBy is string &&
+             data.createdBy == request.auth.uid &&
+             data.createdBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidCustomBoss(data, bossId) {
+      return data.bossId is string &&
+             data.bossId == bossId &&
+             data.bossId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 40 &&
+             data.subtitle is string &&
+             data.subtitle.size() <= 140 &&
+             data.accentHex is string &&
+             data.accentHex.size() >= 4 &&
+             data.accentHex.size() <= 10 &&
+             data.baseStyle in ['GOLEM', 'SPECTER', 'TITAN', 'SKULL', 'EMPEROR'] &&
+             data.faceImageBase64 is string &&
+             data.faceImageBase64.size() <= 120000 &&
+             data.maxHp is int &&
+             data.maxHp >= 1 &&
+             data.maxHp <= 100000000 &&
+             data.damagePerLineBase is int &&
+             data.damagePerLineBase >= 0 &&
+             data.damagePerLineBase <= 10000000 &&
+             data.attackPreset is string &&
+             data.attackPreset.size() <= 40 &&
+             data.attackType in ['SPAWN_BLOCKS', 'DELETE_BLOCKS', 'FREEZE_BLOCKS', 'SPAWN_BOMBS', 'SPAWN_STONE'] &&
+             data.attackIntervalMoves is int &&
+             data.attackIntervalMoves >= 1 &&
+             data.attackIntervalMoves <= 999 &&
+             data.attackBlockCount is int &&
+             data.attackBlockCount >= 1 &&
+             data.attackBlockCount <= 144 &&
+             data.timedAttackIntervalSec is int &&
+             data.timedAttackIntervalSec >= 0 &&
+             data.timedAttackIntervalSec <= 3600 &&
+             data.timedDeleteMin is int &&
+             data.timedDeleteMin >= 0 &&
+             data.timedDeleteMin <= 144 &&
+             data.timedDeleteMax is int &&
+             data.timedDeleteMax >= data.timedDeleteMin &&
+             data.timedDeleteMax <= 144 &&
+             data.halfHpEnrageEnabled is bool &&
+             data.nearDeathEnrageEnabled is bool &&
+             data.nearDeathPointPenalty is int &&
+             data.nearDeathPointPenalty >= 0 &&
+             data.nearDeathPointPenalty <= 1000000 &&
+             data.nearDeathArmorPercent is int &&
+             data.nearDeathArmorPercent >= 0 &&
+             data.nearDeathArmorPercent <= 95 &&
+             data.rewardCoins is int &&
+             data.rewardCoins >= 0 &&
+             data.rewardCoins <= 1000000 &&
+             (!('screamsEnabled' in data) || data.screamsEnabled is bool) &&
+             (!('animationsJson' in data) || (data.animationsJson is string && data.animationsJson.size() <= 450000)) &&
+             (!('screamEventsJson' in data) || (data.screamEventsJson is string && data.screamEventsJson.size() <= 200000)) &&
+             data.visibilityScope in ['GLOBAL', 'PERSONAL'] &&
+             data.active is bool &&
+             data.active == true &&
+             data.createdBy is string &&
+             data.createdBy == request.auth.uid &&
+             data.createdBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidCustomChest(data, chestId) {
+      return data.chestId is string &&
+             data.chestId == chestId &&
+             data.chestId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 40 &&
+             data.subtitle is string &&
+             data.subtitle.size() <= 140 &&
+             data.priceCoins is int &&
+             data.priceCoins >= 0 &&
+             data.priceCoins <= 1000000 &&
+             data.gradientStartHex is string &&
+             data.gradientStartHex.size() >= 4 &&
+             data.gradientStartHex.size() <= 10 &&
+             data.gradientEndHex is string &&
+             data.gradientEndHex.size() >= 4 &&
+             data.gradientEndHex.size() <= 10 &&
+             data.gradientDirection in ['VERTICAL', 'HORIZONTAL', 'DIAGONAL'] &&
+             data.imageBase64 is string &&
+             data.imageBase64.size() <= 120000 &&
+             data.limitedTime is bool &&
+             data.expiresAtMillis is int &&
+             data.expiresAtMillis >= 0 &&
+             data.lootItemsJson is string &&
+             data.lootItemsJson.size() >= 2 &&
+             data.lootItemsJson.size() <= 450000 &&
+             data.visibilityScope in ['GLOBAL', 'PERSONAL'] &&
+             data.active is bool &&
+             data.active == true &&
+             data.createdBy is string &&
+             data.createdBy == request.auth.uid &&
+             data.createdBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'displayName',
+                         'bestEndlessScore',
+                         'totalGamesPlayed',
+                         'totalLinesCleared',
+                         'highestUnlockedLevel',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'displayName',
+                         'bestEndlessScore',
+                         'totalGamesPlayed',
+                         'totalLinesCleared',
+                         'highestUnlockedLevel',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       isValidPlayerStats(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidPlayerStats(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'bestEndlessScore',
+                           'totalGamesPlayed',
+                           'totalLinesCleared',
+                           'highestUnlockedLevel',
+                           'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /level_progress/{levelId} {
+        allow get: if isOwner(userId) && isValidId(levelId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(levelId) &&
+                         incoming().keys().hasAll([
+                           'levelNumber',
+                           'completed',
+                           'bestScore',
+                           'stars',
+                           'createdAt',
+                           'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'levelNumber',
+                           'completed',
+                           'bestScore',
+                           'stars',
+                           'createdAt',
+                           'updatedAt'
+                         ]) &&
+                         isValidLevelProgress(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(levelId) &&
+                         isValidLevelProgress(incoming()) &&
+                         incoming().levelNumber == existing().levelNumber &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'completed',
+                           'bestScore',
+                           'stars',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(levelId);
+      }
+
+      match /wallet/{walletId} {
+        allow get: if isOwner(userId) && isValidId(walletId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(walletId) &&
+                         incoming().keys().hasAll([
+                           'coins',
+                           'ownedSkinIds',
+                           'equippedSkinId',
+                           'chestsOpened',
+                           'minigamesPlayed',
+                           'bestBlitzScore',
+                           'bestComboModeScore',
+                           'gemRushWins',
+                           'createdAt',
+                           'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'coins',
+                           'ownedSkinIds',
+                           'equippedSkinId',
+                           'ownedEffectIds',
+                           'equippedEffectId',
+                           'ownedTrailIds',
+                           'equippedTrailId',
+                           'ownedBackgroundIds',
+                           'equippedBackgroundId',
+                           'chestsOpened',
+                           'minigamesPlayed',
+                           'bestBlitzScore',
+                           'bestComboModeScore',
+                           'gemRushWins',
+                           'bestBombDefusalScore',
+                           'bestGravityScore',
+                           'bestChaosScore',
+                           'unlockedAchievementIds',
+                           'equippedBadgeId',
+                           'bossesDefeated',
+                           'bestBossRound',
+                           'completedCustomLevelIds',
+                           'completedBossIds',
+                           'createdAt',
+                           'updatedAt'
+                         ]) &&
+                         isValidPlayerWallet(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(walletId) &&
+                         isValidPlayerWallet(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'coins',
+                           'ownedSkinIds',
+                           'equippedSkinId',
+                           'ownedEffectIds',
+                           'equippedEffectId',
+                           'ownedTrailIds',
+                           'equippedTrailId',
+                           'ownedBackgroundIds',
+                           'equippedBackgroundId',
+                           'chestsOpened',
+                           'minigamesPlayed',
+                           'bestBlitzScore',
+                           'bestComboModeScore',
+                           'gemRushWins',
+                           'bestBombDefusalScore',
+                           'bestGravityScore',
+                           'bestChaosScore',
+                           'unlockedAchievementIds',
+                           'equippedBadgeId',
+                           'bossesDefeated',
+                           'bestBossRound',
+                           'completedCustomLevelIds',
+                           'completedBossIds',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(walletId);
+      }
+
+      match /personal_rules/{ruleId} {
+        allow get: if isOwner(userId) && isRootAdmin() && isValidId(ruleId);
+        allow list: if false;
+
+        allow create, update: if isOwner(userId) &&
+                                 isRootAdmin() &&
+                                 isValidId(ruleId) &&
+                                 incoming().keys().hasAll([
+                                   'personalOverrideEnabled',
+                                   'customGameTitle',
+                                   'musicTrackId',
+                                   'musicTempoPercent',
+                                   'musicVolumePercent',
+                                   'sfxPitchPercent',
+                                   'defaultBoardSize',
+                                   'traySize',
+                                   'pointsPerBlock',
+                                   'pointsPerLine',
+                                   'emptyBoardBonus',
+                                   'comboScalePercent',
+                                   'keepComboOnNoClear',
+                                   'globalGravityEnabled',
+                                   'allowPieceRotation',
+                                   'autoRescueEnabled',
+                                   'maxPieceDimension',
+                                   'coinsPerLine',
+                                   'goldBlockChancePercent',
+                                   'bombSpawnEnabled',
+                                   'bombSpawnIntervalMoves',
+                                   'activeMapId',
+                                   'activeDifficultyId',
+                                   'updatedBy',
+                                   'updatedAt'
+                                 ]) &&
+                                 incoming().keys().hasOnly([
+                                   'personalOverrideEnabled',
+                                   'customGameTitle',
+                                   'musicTrackId',
+                                   'musicTempoPercent',
+                                   'musicVolumePercent',
+                                   'sfxPitchPercent',
+                                   'defaultBoardSize',
+                                   'traySize',
+                                   'pointsPerBlock',
+                                   'pointsPerLine',
+                                   'emptyBoardBonus',
+                                   'comboScalePercent',
+                                   'keepComboOnNoClear',
+                                   'globalGravityEnabled',
+                                   'allowPieceRotation',
+                                   'autoRescueEnabled',
+                                   'maxPieceDimension',
+                                   'coinsPerLine',
+                                   'goldBlockChancePercent',
+                                   'bombSpawnEnabled',
+                                   'bombSpawnIntervalMoves',
+                                   'activeMapId',
+                                   'activeDifficultyId',
+                                   'updatedBy',
+                                   'updatedAt'
+                                 ]) &&
+                                 isValidGameRulesConfig(incoming());
+
+        allow delete: if isOwner(userId) && isRootAdmin() && isValidId(ruleId);
+      }
+    }
+
+    match /admin_emails/{emailId} {
+      allow get: if hasVerifiedEmail() &&
+                    isValidEmailId(emailId) &&
+                    (emailId == request.auth.token.email.lower() || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidEmailId(emailId) &&
+                       incoming().keys().hasAll(['email', 'addedBy', 'createdAt']) &&
+                       incoming().keys().hasOnly(['email', 'addedBy', 'createdAt']) &&
+                       isValidAdminEmail(incoming(), emailId);
+
+      allow update: if false;
+
+      allow delete: if isAdmin() &&
+                       isValidEmailId(emailId) &&
+                       emailId != 'xavicharro3000@gmail.com';
+    }
+
+    match /game_config/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+                       isValidId(configId) &&
+                       incoming().keys().hasAll([
+                         'defaultMultiplier',
+                         'unlockAllLevels',
+                         'updatedBy',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'defaultMultiplier',
+                         'unlockAllLevels',
+                         'hiddenSkinIds',
+                         'hiddenBackgroundIds',
+                         'eventName',
+                         'coinMultiplier',
+                         'chestDenominator',
+                         'eventScoreMultiplier',
+                         'announcementText',
+                         'bossHpPercent',
+                         'blitzDurationSec',
+                         'startingCombo',
+                         'customPiecesEnabled',
+                         'updatedBy',
+                         'updatedAt'
+                       ]) &&
+                       isValidGameConfig(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(configId) &&
+                       isValidGameConfig(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'defaultMultiplier',
+                         'unlockAllLevels',
+                         'hiddenSkinIds',
+                         'hiddenBackgroundIds',
+                         'eventName',
+                         'coinMultiplier',
+                         'chestDenominator',
+                         'eventScoreMultiplier',
+                         'announcementText',
+                         'bossHpPercent',
+                         'blitzDurationSec',
+                         'startingCombo',
+                         'customPiecesEnabled',
+                         'updatedBy',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if false;
+    }
+
+    match /world_leaderboard/{userId} {
+      allow get: if isSignedIn() &&
+                    isValidId(userId) &&
+                    (isOwner(userId) || existing().published == true);
+      allow list: if isSignedIn() && resource.data.published == true;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'displayName',
+                         'published',
+                         'bestEndlessScore',
+                         'bestLineClear',
+                         'bestMatchLines',
+                         'bestCombo',
+                         'totalLinesCleared',
+                         'totalGamesPlayed',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'displayName',
+                         'published',
+                         'bestEndlessScore',
+                         'bestLineClear',
+                         'bestMatchLines',
+                         'bestCombo',
+                         'totalLinesCleared',
+                         'totalGamesPlayed',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       isValidWorldLeaderboardEntry(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidWorldLeaderboardEntry(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName',
+                         'published',
+                         'bestEndlessScore',
+                         'bestLineClear',
+                         'bestMatchLines',
+                         'bestCombo',
+                         'totalLinesCleared',
+                         'totalGamesPlayed',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    match /custom_skins/{skinId} {
+      allow get: if isSignedIn() && isValidId(skinId);
+      allow list: if isSignedIn() && resource.data.active == true;
+
+      allow create: if isAdmin() &&
+                       isValidId(skinId) &&
+                       incoming().keys().hasAll([
+                         'skinId',
+                         'name',
+                         'priceCoins',
+                         'active',
+                         'limitedTime',
+                         'expiresAtMillis',
+                         'packMode',
+                         'imageBase64s',
+                         'createdBy',
+                         'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'skinId',
+                         'name',
+                         'priceCoins',
+                         'active',
+                         'limitedTime',
+                         'expiresAtMillis',
+                         'packMode',
+                         'imageBase64s',
+                         'createdBy',
+                         'createdAt'
+                       ]) &&
+                       isValidCustomSkin(incoming(), skinId);
+
+      allow update: if false;
+
+      allow delete: if isAdmin() && isValidId(skinId);
+    }
+
+    match /custom_backgrounds/{backgroundId} {
+      allow get: if isSignedIn() && isValidId(backgroundId);
+      allow list: if isSignedIn() && resource.data.active == true;
+
+      allow create: if isAdmin() &&
+                       isValidId(backgroundId) &&
+                       incoming().keys().hasAll([
+                         'backgroundId',
+                         'name',
+                         'priceCoins',
+                         'active',
+                         'limitedTime',
+                         'expiresAtMillis',
+                         'imageBase64',
+                         'createdBy',
+                         'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'backgroundId',
+                         'name',
+                         'priceCoins',
+                         'active',
+                         'limitedTime',
+                         'expiresAtMillis',
+                         'imageBase64',
+                         'createdBy',
+                         'createdAt'
+                       ]) &&
+                       isValidCustomBackground(incoming(), backgroundId);
+
+      allow update: if false;
+
+      allow delete: if isAdmin() && isValidId(backgroundId);
+    }
+
+    match /gifted_chests/{chestId} {
+      allow get: if hasVerifiedEmail() &&
+                    isValidId(chestId) &&
+                    (existing().recipientEmail == request.auth.token.email.lower() || isAdmin());
+      allow list: if hasVerifiedEmail() &&
+                     resource.data.recipientEmail == request.auth.token.email.lower();
+
+      allow create: if isAdmin() &&
+                       isValidId(chestId) &&
+                       incoming().keys().hasAll([
+                         'chestId',
+                         'recipientEmail',
+                         'tier',
+                         'coins',
+                         'skinId',
+                         'effectId',
+                         'trailId',
+                         'backgroundId',
+                         'unlockedSummary',
+                         'note',
+                         'sentByEmail',
+                         'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'chestId',
+                         'recipientEmail',
+                         'tier',
+                         'coins',
+                         'skinId',
+                         'effectId',
+                         'trailId',
+                         'backgroundId',
+                         'unlockedSummary',
+                         'note',
+                         'sentByEmail',
+                         'createdAt'
+                       ]) &&
+                       isValidGiftedChest(incoming(), chestId);
+
+      allow update: if false;
+
+      allow delete: if isValidId(chestId) &&
+                       (isAdmin() ||
+                        (hasVerifiedEmail() &&
+                         existing().recipientEmail == request.auth.token.email.lower()));
+    }
+
+    match /custom_levels/{levelId} {
+      allow get: if isSignedIn() && isValidId(levelId);
+      allow list: if isSignedIn() && resource.data.active == true;
+
+      allow create: if isAdmin() &&
+                       isValidId(levelId) &&
+                       incoming().keys().hasAll([
+                         'levelId',
+                         'name',
+                         'subtitle',
+                         'mode',
+                         'boardSize',
+                         'goalType',
+                         'goalTarget',
+                         'timeLimitSec',
+                         'moveLimit',
+                         'rewardCoins',
+                         'rewardChest',
+                         'rewardSkinId',
+                         'rewardCosmeticKind',
+                         'limitedTime',
+                         'expiresAtMillis',
+                         'tilemapData',
+                         'active',
+                         'createdBy',
+                         'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'levelId',
+                         'name',
+                         'subtitle',
+                         'mode',
+                         'boardSize',
+                         'goalType',
+                         'goalTarget',
+                         'timeLimitSec',
+                         'moveLimit',
+                         'rewardCoins',
+                         'rewardChest',
+                         'rewardSkinId',
+                         'rewardCosmeticKind',
+                         'limitedTime',
+                         'expiresAtMillis',
+                         'tilemapData',
+                         'placementCategory',
+                         'unlockAfterLevel',
+                         'active',
+                         'createdBy',
+                         'createdAt'
+                       ]) &&
+                       isValidCustomLevel(incoming(), levelId);
+
+      allow update: if false;
+
+      allow delete: if isAdmin() && isValidId(levelId);
+    }
+
+    match /custom_pieces/{pieceId} {
+      allow get: if isSignedIn() && isValidId(pieceId);
+      allow list: if isSignedIn() && resource.data.active == true;
+
+      allow create: if isAdmin() &&
+                       isValidId(pieceId) &&
+                       incoming().keys().hasAll([
+                         'pieceId',
+                         'name',
+                         'colorIndex',
+                         'scale',
+                         'rows',
+                         'cols',
+                         'cellsData',
+                         'includeInNormalPool',
+                         'active',
+                         'createdBy',
+                         'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'pieceId',
+                         'name',
+                         'colorIndex',
+                         'scale',
+                         'rows',
+                         'cols',
+                         'cellsData',
+                         'includeInNormalPool',
+                         'active',
+                         'createdBy',
+                         'createdAt'
+                       ]) &&
+                       isValidCustomPiece(incoming(), pieceId);
+
+      allow update: if false;
+
+      allow delete: if isAdmin() && isValidId(pieceId);
+    }
+
+    match /game_rules/{ruleId} {
+      allow get: if isSignedIn() && isValidId(ruleId);
+      allow list: if false;
+
+      allow create, update: if isRootAdmin() &&
+                               isValidId(ruleId) &&
+                               incoming().keys().hasAll([
+                                 'personalOverrideEnabled',
+                                 'customGameTitle',
+                                 'musicTrackId',
+                                 'musicTempoPercent',
+                                 'musicVolumePercent',
+                                 'sfxPitchPercent',
+                                 'defaultBoardSize',
+                                 'traySize',
+                                 'pointsPerBlock',
+                                 'pointsPerLine',
+                                 'emptyBoardBonus',
+                                 'comboScalePercent',
+                                 'keepComboOnNoClear',
+                                 'globalGravityEnabled',
+                                 'allowPieceRotation',
+                                 'autoRescueEnabled',
+                                 'maxPieceDimension',
+                                 'coinsPerLine',
+                                 'goldBlockChancePercent',
+                                 'bombSpawnEnabled',
+                                 'bombSpawnIntervalMoves',
+                                 'activeMapId',
+                                 'activeDifficultyId',
+                                 'updatedBy',
+                                 'updatedAt'
+                               ]) &&
+                               incoming().keys().hasOnly([
+                                 'personalOverrideEnabled',
+                                 'customGameTitle',
+                                 'musicTrackId',
+                                 'musicTempoPercent',
+                                 'musicVolumePercent',
+                                 'sfxPitchPercent',
+                                 'defaultBoardSize',
+                                 'traySize',
+                                 'pointsPerBlock',
+                                 'pointsPerLine',
+                                 'emptyBoardBonus',
+                                 'comboScalePercent',
+                                 'keepComboOnNoClear',
+                                 'globalGravityEnabled',
+                                 'allowPieceRotation',
+                                 'autoRescueEnabled',
+                                 'maxPieceDimension',
+                                 'coinsPerLine',
+                                 'goldBlockChancePercent',
+                                 'bombSpawnEnabled',
+                                 'bombSpawnIntervalMoves',
+                                 'activeMapId',
+                                 'activeDifficultyId',
+                                 'updatedBy',
+                                 'updatedAt'
+                               ]) &&
+                               isValidGameRulesConfig(incoming());
+
+      allow delete: if false;
+    }
+
+    match /custom_game_modes/{modeId} {
+      allow get: if isSignedIn() &&
+                    isValidId(modeId) &&
+                    (existing().visibilityScope == 'GLOBAL' || isRootAdmin());
+      allow list: if isSignedIn() &&
+                     resource.data.active == true &&
+                     (resource.data.visibilityScope == 'GLOBAL' || isRootAdmin());
+
+      allow create: if isRootAdmin() &&
+                       isValidId(modeId) &&
+                       incoming().keys().hasAll([
+                         'modeId', 'name', 'subtitle', 'accentHex', 'boardSize', 'mapId', 'difficultyId',
+                         'gravityEnabled', 'allowRotation', 'bombsEnabled', 'keepCombo', 'autoRescue',
+                         'traySize', 'timeLimitSec', 'moveLimit', 'targetScore', 'targetGems', 'targetLines',
+                         'scoreMultiplier', 'coinMultiplier', 'pointsPerBlock', 'pointsPerLine',
+                         'visibilityScope', 'active', 'createdBy', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'modeId', 'name', 'subtitle', 'accentHex', 'boardSize', 'mapId', 'difficultyId',
+                         'gravityEnabled', 'allowRotation', 'bombsEnabled', 'keepCombo', 'autoRescue',
+                         'traySize', 'timeLimitSec', 'moveLimit', 'targetScore', 'targetGems', 'targetLines',
+                         'scoreMultiplier', 'coinMultiplier', 'pointsPerBlock', 'pointsPerLine',
+                         'visibilityScope', 'active', 'createdBy', 'createdAt'
+                       ]) &&
+                       isValidCustomGameMode(incoming(), modeId);
+
+      allow update: if false;
+
+      allow delete: if isRootAdmin() && isValidId(modeId);
+    }
+
+    match /custom_difficulties/{difficultyId} {
+      allow get: if isSignedIn() &&
+                    isValidId(difficultyId) &&
+                    (existing().visibilityScope == 'GLOBAL' || isRootAdmin());
+      allow list: if isSignedIn() &&
+                     resource.data.active == true &&
+                     (resource.data.visibilityScope == 'GLOBAL' || isRootAdmin());
+
+      allow create: if isRootAdmin() &&
+                       isValidId(difficultyId) &&
+                       incoming().keys().hasAll([
+                         'difficultyId', 'name', 'subtitle', 'accentHex', 'smartFitPercent',
+                         'scoreMultiplier', 'coinMultiplier', 'maxPieceDim', 'startingTrashBlocks',
+                         'bombTurns', 'gravityEnabled', 'timeLimitSec', 'visibilityScope',
+                         'active', 'createdBy', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'difficultyId', 'name', 'subtitle', 'accentHex', 'smartFitPercent',
+                         'scoreMultiplier', 'coinMultiplier', 'maxPieceDim', 'startingTrashBlocks',
+                         'bombTurns', 'gravityEnabled', 'timeLimitSec', 'visibilityScope',
+                         'active', 'createdBy', 'createdAt'
+                       ]) &&
+                       isValidCustomDifficulty(incoming(), difficultyId);
+
+      allow update: if false;
+
+      allow delete: if isRootAdmin() && isValidId(difficultyId);
+    }
+
+    match /custom_maps/{mapId} {
+      allow get: if isSignedIn() &&
+                    isValidId(mapId) &&
+                    (existing().visibilityScope == 'GLOBAL' || isRootAdmin());
+      allow list: if isSignedIn() &&
+                     resource.data.active == true &&
+                     (resource.data.visibilityScope == 'GLOBAL' || isRootAdmin());
+
+      allow create: if isRootAdmin() &&
+                       isValidId(mapId) &&
+                       incoming().keys().hasAll([
+                         'mapId', 'name', 'subtitle', 'boardSize', 'tilemapData',
+                         'visibilityScope', 'active', 'createdBy', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'mapId', 'name', 'subtitle', 'boardSize', 'tilemapData',
+                         'visibilityScope', 'active', 'createdBy', 'createdAt'
+                       ]) &&
+                       isValidCustomMap(incoming(), mapId);
+
+      allow update: if false;
+
+      allow delete: if isRootAdmin() && isValidId(mapId);
+    }
+
+    match /custom_trails/{trailId} {
+      allow get: if isSignedIn() &&
+                    isValidId(trailId) &&
+                    (existing().visibilityScope == 'GLOBAL' || isRootAdmin());
+      allow list: if isSignedIn() &&
+                     resource.data.active == true &&
+                     (resource.data.visibilityScope == 'GLOBAL' || isRootAdmin());
+
+      allow create: if isRootAdmin() &&
+                       isValidId(trailId) &&
+                       incoming().keys().hasAll([
+                         'trailId', 'name', 'description', 'baseStyle', 'primaryHex', 'secondaryHex',
+                         'priceCoins', 'exclusive', 'visibilityScope', 'active', 'createdBy', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'trailId', 'name', 'description', 'baseStyle', 'primaryHex', 'secondaryHex',
+                         'priceCoins', 'exclusive', 'visibilityScope', 'active', 'createdBy', 'createdAt'
+                       ]) &&
+                       isValidCustomTrail(incoming(), trailId);
+
+      allow update: if false;
+
+      allow delete: if isRootAdmin() && isValidId(trailId);
+    }
+
+    match /custom_effects/{effectId} {
+      allow get: if isSignedIn() &&
+                    isValidId(effectId) &&
+                    (existing().visibilityScope == 'GLOBAL' || isRootAdmin());
+      allow list: if isSignedIn() &&
+                     resource.data.active == true &&
+                     (resource.data.visibilityScope == 'GLOBAL' || isRootAdmin());
+
+      allow create: if isRootAdmin() &&
+                       isValidId(effectId) &&
+                       incoming().keys().hasAll([
+                         'effectId', 'name', 'description', 'baseStyle', 'primaryHex', 'secondaryHex',
+                         'priceCoins', 'exclusive', 'visibilityScope', 'active', 'createdBy', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'effectId', 'name', 'description', 'baseStyle', 'primaryHex', 'secondaryHex',
+                         'priceCoins', 'exclusive', 'visibilityScope', 'active', 'createdBy', 'createdAt'
+                       ]) &&
+                       isValidCustomEffect(incoming(), effectId);
+
+      allow update: if false;
+
+      allow delete: if isRootAdmin() && isValidId(effectId);
+    }
+
+    match /custom_ranks/{rankId} {
+      allow get: if isSignedIn() &&
+                    isValidId(rankId) &&
+                    (existing().visibilityScope == 'GLOBAL' || isRootAdmin());
+      allow list: if isSignedIn() &&
+                     resource.data.active == true &&
+                     (resource.data.visibilityScope == 'GLOBAL' || isRootAdmin());
+
+      allow create: if isRootAdmin() &&
+                       isValidId(rankId) &&
+                       incoming().keys().hasAll([
+                         'rankId', 'name', 'tagline', 'minLp', 'primaryHex', 'secondaryHex',
+                         'rewardCoins', 'visibilityScope', 'active', 'createdBy', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'rankId', 'name', 'tagline', 'minLp', 'primaryHex', 'secondaryHex',
+                         'rewardCoins', 'visibilityScope', 'active', 'createdBy', 'createdAt'
+                       ]) &&
+                       isValidCustomRank(incoming(), rankId);
+
+      allow update: if false;
+
+      allow delete: if isRootAdmin() && isValidId(rankId);
+    }
+
+    match /custom_bosses/{bossId} {
+      allow get: if isSignedIn() &&
+                    isValidId(bossId) &&
+                    (existing().visibilityScope == 'GLOBAL' || isRootAdmin());
+      allow list: if isSignedIn() &&
+                     resource.data.active == true &&
+                     (resource.data.visibilityScope == 'GLOBAL' || isRootAdmin());
+
+      allow create: if isRootAdmin() &&
+                       isValidId(bossId) &&
+                       incoming().keys().hasAll([
+                         'bossId', 'name', 'subtitle', 'accentHex', 'baseStyle', 'faceImageBase64',
+                         'maxHp', 'damagePerLineBase', 'attackPreset', 'attackType', 'attackIntervalMoves',
+                         'attackBlockCount', 'timedAttackIntervalSec', 'timedDeleteMin', 'timedDeleteMax',
+                         'halfHpEnrageEnabled', 'nearDeathEnrageEnabled', 'nearDeathPointPenalty',
+                         'nearDeathArmorPercent', 'rewardCoins', 'visibilityScope', 'active',
+                         'createdBy', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'bossId', 'name', 'subtitle', 'accentHex', 'baseStyle', 'faceImageBase64',
+                         'maxHp', 'damagePerLineBase', 'attackPreset', 'attackType', 'attackIntervalMoves',
+                         'attackBlockCount', 'timedAttackIntervalSec', 'timedDeleteMin', 'timedDeleteMax',
+                         'halfHpEnrageEnabled', 'nearDeathEnrageEnabled', 'nearDeathPointPenalty',
+                         'nearDeathArmorPercent', 'rewardCoins', 'screamsEnabled', 'animationsJson',
+                         'screamEventsJson', 'visibilityScope', 'active',
+                         'createdBy', 'createdAt'
+                       ]) &&
+                       isValidCustomBoss(incoming(), bossId);
+
+      allow update: if false;
+
+      allow delete: if isRootAdmin() && isValidId(bossId);
+    }
+
+    match /custom_chests/{chestId} {
+      allow get: if isSignedIn() &&
+                    isValidId(chestId) &&
+                    (existing().visibilityScope == 'GLOBAL' || isRootAdmin());
+      allow list: if isSignedIn() &&
+                     resource.data.active == true &&
+                     (resource.data.visibilityScope == 'GLOBAL' || isRootAdmin());
+
+      allow create: if isAdmin() &&
+                       isValidId(chestId) &&
+                       (incoming().visibilityScope == 'GLOBAL' || isRootAdmin()) &&
+                       incoming().keys().hasAll([
+                         'chestId', 'name', 'subtitle', 'priceCoins', 'gradientStartHex',
+                         'gradientEndHex', 'gradientDirection', 'imageBase64', 'limitedTime',
+                         'expiresAtMillis', 'lootItemsJson', 'visibilityScope', 'active',
+                         'createdBy', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'chestId', 'name', 'subtitle', 'priceCoins', 'gradientStartHex',
+                         'gradientEndHex', 'gradientDirection', 'imageBase64', 'limitedTime',
+                         'expiresAtMillis', 'lootItemsJson', 'visibilityScope', 'active',
+                         'createdBy', 'createdAt'
+                       ]) &&
+                       isValidCustomChest(incoming(), chestId);
+
+      allow update: if false;
+
+      allow delete: if isValidId(chestId) &&
+                       ((isAdmin() && existing().visibilityScope == 'GLOBAL') || isRootAdmin());
+    }
+  }
+}
