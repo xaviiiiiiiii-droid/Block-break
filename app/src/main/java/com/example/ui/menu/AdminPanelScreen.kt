@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.GridOn
+import androidx.compose.material.icons.rounded.MilitaryTech
 import androidx.compose.material.icons.rounded.MonetizationOn
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PersonAdd
@@ -90,6 +91,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.AdminEmail
+import com.example.data.CustomAchievement
 import com.example.data.CustomBackground
 import com.example.data.CustomChest
 import com.example.data.CustomLevel
@@ -98,6 +100,8 @@ import com.example.data.CustomSkin
 import com.example.data.GameConfig
 import com.example.data.ROOT_ADMIN_EMAIL
 import com.example.data.UiState
+import com.example.game.AchievementConditionType
+import com.example.game.AchievementsCatalog.toAchievementDef
 import com.example.game.ActiveBlockSkin
 import com.example.game.BackgroundImageEncoder
 import com.example.game.BlockShapesCatalog
@@ -198,6 +202,9 @@ fun AdminPanelScreen(
   onOpenChestEditor: () -> Unit = {},
   onPreviewCustomChest: (CustomChest) -> Unit = {},
   onDeleteCustomChest: (String) -> Unit = {},
+  customAchievements: List<CustomAchievement> = emptyList(),
+  onOpenAchievementEditor: () -> Unit = {},
+  onDeleteCustomAchievement: (String) -> Unit = {},
   onUpdateExtraGameConfig: (startingCombo: Int, customPiecesEnabled: Boolean) -> Unit = { _, _ -> },
   onApplyEventPreset: (String) -> Unit = {},
   onBack: () -> Unit,
@@ -770,8 +777,107 @@ fun AdminPanelScreen(
       }
       }
 
-      // 1c. Tilemap Level Creator ("Crear nivel" + "Ver y eliminar niveles")
+      // 1b-2. Custom Achievements & Emblems Creator ("Crear logro / emblema")
       if (activeFilter == "ALL" || activeFilter == "CREATORS") {
+      Text(
+        text = "LOGROS E INSIGNIAS PERSONALIZADOS",
+        style = MaterialTheme.typography.labelLarge,
+        color = TextSecondary,
+      )
+      Surface(
+        color = CardGlass,
+        shape = RoundedCornerShape(22.dp),
+        modifier =
+          Modifier.fillMaxWidth()
+            .border(1.5.dp, GoldenAmber.copy(alpha = 0.65f), RoundedCornerShape(22.dp)),
+      ) {
+        Column(
+          modifier = Modifier.padding(16.dp),
+          verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          Text(
+            text = "Creá logros con emblemas personalizados, presets de insignia y condiciones (llegar a filas, puntuación, completar nivel, conseguir rango y más).",
+            style = MaterialTheme.typography.bodyMedium,
+            color = TextSecondary,
+          )
+          Button(
+            onClick = onOpenAchievementEditor,
+            colors =
+              ButtonDefaults.buttonColors(
+                containerColor = GoldenAmber,
+                contentColor = NightBgTop,
+              ),
+            shape = RoundedCornerShape(14.dp),
+            modifier =
+              Modifier.fillMaxWidth()
+                .height(52.dp)
+                .testTag("admin_open_achievement_editor_button"),
+          ) {
+            Icon(imageVector = Icons.Rounded.MilitaryTech, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+              text = "Crear logro / emblema",
+              style = MaterialTheme.typography.labelLarge,
+            )
+          }
+
+          if (customAchievements.isNotEmpty()) {
+            HorizontalDivider(color = SurfaceBoardBorder.copy(alpha = 0.5f))
+            Text(
+              text = "Logros creados (${customAchievements.size}):",
+              style = MaterialTheme.typography.labelMedium,
+              color = TextSecondary,
+            )
+            customAchievements.forEach { ach ->
+              val def = remember(ach) { ach.toAchievementDef() }
+              val condLabel = AchievementConditionType.fromName(ach.conditionType).labelEs
+              Surface(
+                color = CardGlassElevated,
+                shape = RoundedCornerShape(14.dp),
+                modifier =
+                  Modifier.fillMaxWidth()
+                    .border(1.dp, def.accentColor.copy(alpha = 0.5f), RoundedCornerShape(14.dp)),
+              ) {
+                Row(
+                  modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                  EmblemBadgeArtwork(def = def, unlocked = true, size = 40.dp)
+                  Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                      text = ach.title,
+                      style = MaterialTheme.typography.titleSmall,
+                      color = TextPrimary,
+                      maxLines = 1,
+                      overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                      text = "$condLabel · Meta ${ach.targetValue} · +${ach.rewardCoins} 🪙",
+                      style = MaterialTheme.typography.labelSmall,
+                      color = TextSecondary,
+                      maxLines = 1,
+                      overflow = TextOverflow.Ellipsis,
+                    )
+                  }
+                  IconButton(
+                    onClick = { onDeleteCustomAchievement(ach.achievementId) },
+                    modifier = Modifier.testTag("admin_delete_achievement_${ach.achievementId}"),
+                  ) {
+                    Icon(
+                      imageVector = Icons.Rounded.Delete,
+                      contentDescription = "Eliminar logro",
+                      tint = CoralFlame,
+                    )
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // 1c. Tilemap Level Creator ("Crear nivel" + "Ver y eliminar niveles")
       Text(
         text = stringResource(R.string.admin_level_creator_section),
         style = MaterialTheme.typography.labelLarge,

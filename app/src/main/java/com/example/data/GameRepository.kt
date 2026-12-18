@@ -1513,7 +1513,7 @@ class GameRepository(
       val uid = requireUserId()
       val walletRef = db.collection("users").document(uid).collection("wallet").document(WALLET_DOC_ID)
       docPath = walletRef.path
-      val bonus = rewardCoins.coerceIn(0, 5000).toLong()
+      val bonus = rewardCoins.coerceIn(0, 100_000).toLong()
 
       db.runTransaction { tx ->
           val snap = tx.get(walletRef)
@@ -1525,7 +1525,7 @@ class GameRepository(
             } else emptyList()
           if (achievementId in prevUnlocked) return@runTransaction
           val prevBadge = if (snap.exists()) snap.getString("equippedBadgeId").orEmpty() else ""
-          val nextUnlocked = (prevUnlocked + achievementId).distinct().take(80)
+          val nextUnlocked = (prevUnlocked + achievementId).distinct().take(120)
           val nextBadge =
             if (prevBadge.isBlank() && !achievementId.startsWith("league_")) achievementId else prevBadge
           val nextCoins = (prevCoins + bonus).coerceIn(0L, 100_000_000L)

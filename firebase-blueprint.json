@@ -917,6 +917,35 @@
         "gradientDirection", "imageBase64", "limitedTime", "expiresAtMillis", "lootItemsJson",
         "visibilityScope", "active", "createdBy", "createdAt"
       ]
+    },
+    "CustomAchievement": {
+      "title": "CustomAchievement",
+      "description": "Admin- or owner-created custom achievement and profile emblem/badge with preset unlock conditions (lines cleared, high score, complete level, reach rank, combos, bosses, chests, etc.), custom visual style, and coin reward.",
+      "type": "object",
+      "properties": {
+        "achievementId": { "type": "string", "description": "Unique identifier matching the document ID." },
+        "title": { "type": "string", "description": "Achievement display title." },
+        "description": { "type": "string", "description": "Requirement summary shown to players." },
+        "badgeName": { "type": "string", "description": "Short emblem/badge name displayed on the player profile." },
+        "tier": { "type": "string", "description": "Rarity tier: BRONZE, SILVER, GOLD, or MYTHIC." },
+        "iconKind": { "type": "string", "description": "Emblem icon key (STAR, BOLT, FLAME, CROWN, GEM, SHIELD, TROPHY, ROCKET, MEDAL, SKULL, FAVORITE, AUTO_AWESOME)." },
+        "accentHex": { "type": "string", "description": "Primary hex color of the emblem." },
+        "secondaryHex": { "type": "string", "description": "Secondary hex color of the emblem gradient." },
+        "emblemShape": { "type": "string", "description": "Visual emblem frame preset: CIRCLE, SHIELD, DIAMOND, HEXAGON, or STAR_BURST." },
+        "conditionType": { "type": "string", "description": "Unlock preset: LINES_CLEARED, HIGH_SCORE, COMPLETE_LEVEL, LEVELS_COMPLETED, REACH_RANK, COMBO_STREAK, DEFEAT_BOSSES, OPEN_CHESTS, PLAY_GAMES, COLLECT_COSMETICS, MINIGAME_BLITZ_SCORE, MINIGAME_GRAVITY_SCORE, or OWN_COINS." },
+        "targetValue": { "type": "integer", "description": "Numeric goal required to unlock the achievement." },
+        "targetMeta": { "type": "string", "description": "Optional target label (e.g. rank name or level label)." },
+        "rewardCoins": { "type": "integer", "description": "Coin reward granted when claimed." },
+        "visibilityScope": { "type": "string", "description": "GLOBAL or PERSONAL." },
+        "active": { "type": "boolean", "description": "Always true while published." },
+        "createdBy": { "type": "string", "description": "Firebase UID of the creator." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." }
+      },
+      "required": [
+        "achievementId", "title", "description", "badgeName", "tier", "iconKind",
+        "accentHex", "secondaryHex", "emblemShape", "conditionType", "targetValue",
+        "targetMeta", "rewardCoins", "visibilityScope", "active", "createdBy", "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -1003,6 +1032,10 @@
     "/custom_chests/{chestId}": {
       "schema": { "$ref": "#/entities/CustomChest" },
       "description": "Admin- or owner-created custom chests with gradient colors, custom rarities, loot tables, images, and optional limited-time duration."
+    },
+    "/custom_achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/CustomAchievement" },
+      "description": "Admin- or owner-created custom achievements and profile emblems with preset unlock conditions and coin rewards."
     }
   }
 }

@@ -73,6 +73,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.CustomAchievement
 import com.example.data.GameConfig
 import com.example.data.GameRulesConfig
 import com.example.data.LevelProgress
@@ -105,6 +106,7 @@ fun MenuScreen(
   isOwner: Boolean = false,
   coins: Long,
   equippedBadgeId: String = "",
+  customAchievements: List<CustomAchievement> = emptyList(),
   leagueRank: LeagueRankInfo = LeaguesCatalog.rankForPoints(0),
   unclaimedLeaguesCount: Int = 0,
   unclaimedAchievementsCount: Int = 0,
@@ -429,7 +431,10 @@ fun MenuScreen(
                     )
               )
 
-              val equippedBadge = remember(equippedBadgeId) { AchievementsCatalog.findById(equippedBadgeId) }
+              val equippedBadge =
+                remember(equippedBadgeId, customAchievements) {
+                  AchievementsCatalog.findById(equippedBadgeId, customAchievements)
+                }
               if (equippedBadge != null) {
                 Surface(
                   color = NightBgTop.copy(alpha = 0.72f),
@@ -440,7 +445,7 @@ fun MenuScreen(
                       .clip(RoundedCornerShape(10.dp))
                       .border(
                         1.dp,
-                        equippedBadge.tier.color.copy(alpha = 0.7f),
+                        equippedBadge.accentColor.copy(alpha = 0.7f),
                         RoundedCornerShape(10.dp),
                       )
                       .clickable(onClick = onOpenAchievements)
@@ -454,13 +459,13 @@ fun MenuScreen(
                     Icon(
                       imageVector = badgeIconVector(equippedBadge.iconKind),
                       contentDescription = null,
-                      tint = equippedBadge.tier.color,
+                      tint = equippedBadge.accentColor,
                       modifier = Modifier.size(14.dp),
                     )
                     Text(
                       text = equippedBadge.badgeName,
                       style = MaterialTheme.typography.labelSmall,
-                      color = equippedBadge.tier.color,
+                      color = equippedBadge.accentColor,
                       maxLines = 1,
                       overflow = TextOverflow.Ellipsis,
                     )

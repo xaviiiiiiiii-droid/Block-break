@@ -1,6 +1,7 @@
 package com.example.ui.menu
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,15 +20,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Diamond
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MilitaryTech
@@ -35,6 +37,7 @@ import androidx.compose.material.icons.rounded.MonetizationOn
 import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -54,14 +57,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.CustomAchievement
 import com.example.data.LevelProgress
 import com.example.data.PlayerStats
 import com.example.data.PlayerWallet
@@ -69,6 +78,7 @@ import com.example.data.WorldLeaderboardEntry
 import com.example.game.AchievementDef
 import com.example.game.AchievementsCatalog
 import com.example.game.BadgeIconKind
+import com.example.game.EmblemShape
 import com.example.ui.theme.CardGlass
 import com.example.ui.theme.CardGlassElevated
 import com.example.ui.theme.ElectricCyan
@@ -81,6 +91,9 @@ import com.example.ui.theme.SurfaceBoardBorder
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlinx.coroutines.delay
 
 fun badgeIconVector(kind: BadgeIconKind): ImageVector =
@@ -93,7 +106,126 @@ fun badgeIconVector(kind: BadgeIconKind): ImageVector =
     BadgeIconKind.SHIELD -> Icons.Rounded.Shield
     BadgeIconKind.TROPHY -> Icons.Rounded.EmojiEvents
     BadgeIconKind.ROCKET -> Icons.Rounded.RocketLaunch
+    BadgeIconKind.MEDAL -> Icons.Rounded.MilitaryTech
+    BadgeIconKind.SKULL -> Icons.Rounded.Whatshot
+    BadgeIconKind.FAVORITE -> Icons.Rounded.Favorite
+    BadgeIconKind.AUTO_AWESOME -> Icons.Rounded.AutoAwesome
   }
+
+@Composable
+fun EmblemBadgeArtwork(
+  def: AchievementDef,
+  unlocked: Boolean,
+  size: Dp = 52.dp,
+  modifier: Modifier = Modifier,
+) {
+  val primary = def.accentColor
+  val secondary = def.secondaryColor
+  Box(
+    modifier = modifier.size(size),
+    contentAlignment = Alignment.Center,
+  ) {
+    Canvas(modifier = Modifier.fillMaxSize()) {
+      val w = this.size.width
+      val h = this.size.height
+      val cx = w / 2f
+      val cy = h / 2f
+      val pad = w * 0.06f
+      val r = (minOf(w, h) / 2f) - pad
+
+      val fillBrush =
+        if (unlocked) {
+          Brush.linearGradient(
+            colors = listOf(primary.copy(alpha = 0.38f), secondary.copy(alpha = 0.24f)),
+            start = Offset(0f, 0f),
+            end = Offset(w, h),
+          )
+        } else {
+          Brush.linearGradient(
+            colors = listOf(NightBgTop.copy(alpha = 0.85f), NightBgBottom.copy(alpha = 0.7f)),
+          )
+        }
+
+      val strokeBrush =
+        if (unlocked) {
+          Brush.linearGradient(listOf(primary, secondary))
+        } else {
+          Brush.linearGradient(listOf(SurfaceBoardBorder, SurfaceBoardBorder))
+        }
+      val strokeStyle = Stroke(width = (w * 0.055f).coerceAtLeast(2f), join = StrokeJoin.Round)
+
+      when (def.emblemShape) {
+        EmblemShape.CIRCLE -> {
+          drawCircle(brush = fillBrush, radius = r, center = Offset(cx, cy))
+          drawCircle(brush = strokeBrush, radius = r, center = Offset(cx, cy), style = strokeStyle)
+        }
+        EmblemShape.SHIELD -> {
+          val path =
+            Path().apply {
+              moveTo(cx, pad)
+              lineTo(w - pad * 1.4f, pad + h * 0.16f)
+              lineTo(w - pad * 1.6f, cy + h * 0.12f)
+              quadraticTo(w - pad * 2f, h - pad * 2.2f, cx, h - pad)
+              quadraticTo(pad * 2f, h - pad * 2.2f, pad * 1.6f, cy + h * 0.12f)
+              lineTo(pad * 1.4f, pad + h * 0.16f)
+              close()
+            }
+          drawPath(path = path, brush = fillBrush)
+          drawPath(path = path, brush = strokeBrush, style = strokeStyle)
+        }
+        EmblemShape.DIAMOND -> {
+          val path =
+            Path().apply {
+              moveTo(cx, pad)
+              lineTo(w - pad, cy)
+              lineTo(cx, h - pad)
+              lineTo(pad, cy)
+              close()
+            }
+          drawPath(path = path, brush = fillBrush)
+          drawPath(path = path, brush = strokeBrush, style = strokeStyle)
+        }
+        EmblemShape.HEXAGON -> {
+          val path =
+            Path().apply {
+              for (i in 0 until 6) {
+                val angle = (-90.0 + i * 60.0) * PI / 180.0
+                val px = cx + (r * cos(angle)).toFloat()
+                val py = cy + (r * sin(angle)).toFloat()
+                if (i == 0) moveTo(px, py) else lineTo(px, py)
+              }
+              close()
+            }
+          drawPath(path = path, brush = fillBrush)
+          drawPath(path = path, brush = strokeBrush, style = strokeStyle)
+        }
+        EmblemShape.STAR_BURST -> {
+          val points = 8
+          val innerR = r * 0.72f
+          val path =
+            Path().apply {
+              for (i in 0 until points * 2) {
+                val angle = (-90.0 + i * (360.0 / (points * 2))) * PI / 180.0
+                val rad = if (i % 2 == 0) r else innerR
+                val px = cx + (rad * cos(angle)).toFloat()
+                val py = cy + (rad * sin(angle)).toFloat()
+                if (i == 0) moveTo(px, py) else lineTo(px, py)
+              }
+              close()
+            }
+          drawPath(path = path, brush = fillBrush)
+          drawPath(path = path, brush = strokeBrush, style = strokeStyle)
+        }
+      }
+    }
+    Icon(
+      imageVector = if (unlocked) badgeIconVector(def.iconKind) else Icons.Rounded.Lock,
+      contentDescription = def.badgeName,
+      tint = if (unlocked) primary else TextMuted,
+      modifier = Modifier.size(size * 0.48f),
+    )
+  }
+}
 
 private enum class AchievementFilter(val label: String) {
   ALL("Todos"),
@@ -107,6 +239,8 @@ fun AchievementsScreen(
   levels: List<LevelProgress>,
   wallet: PlayerWallet,
   myLeaderboard: WorldLeaderboardEntry?,
+  customAchievements: List<CustomAchievement> = emptyList(),
+  leaguePoints: Int = 0,
   feedbackMessage: String?,
   onClearFeedback: () -> Unit,
   onClaimAchievement: (achievementId: String, rewardCoins: Int) -> Unit,
@@ -125,11 +259,21 @@ fun AchievementsScreen(
     }
   }
 
+  val allDefs =
+    remember(customAchievements) { AchievementsCatalog.allWithCustom(customAchievements) }
+
   val itemsWithProgress =
-    remember(stats, levels, wallet, myLeaderboard) {
-      AchievementsCatalog.all.map { def ->
+    remember(allDefs, stats, levels, wallet, myLeaderboard, leaguePoints) {
+      allDefs.map { def ->
         val progress =
-          AchievementsCatalog.computeProgress(def, stats, levels, wallet, myLeaderboard)
+          AchievementsCatalog.computeProgress(
+            def = def,
+            stats = stats,
+            levels = levels,
+            wallet = wallet,
+            myLeaderboard = myLeaderboard,
+            leaguePoints = leaguePoints,
+          )
         val claimed = def.id in wallet.unlockedAchievementIds
         val readyToClaim = !claimed && progress >= def.targetProgress
         Triple(def, progress, claimed to readyToClaim)
@@ -138,7 +282,10 @@ fun AchievementsScreen(
 
   val claimedCount = itemsWithProgress.count { it.third.first }
   val claimableCount = itemsWithProgress.count { it.third.second }
-  val equippedBadge = AchievementsCatalog.findById(wallet.equippedBadgeId)
+  val equippedBadge =
+    remember(wallet.equippedBadgeId, customAchievements) {
+      AchievementsCatalog.findById(wallet.equippedBadgeId, customAchievements)
+    }
 
   val filteredItems =
     remember(itemsWithProgress, selectedFilter) {
@@ -257,7 +404,7 @@ fun AchievementsScreen(
           ) {
             Column(modifier = Modifier.weight(1f)) {
               Text(
-                text = "Logros completados: $claimedCount / ${AchievementsCatalog.all.size}",
+                text = "Logros completados: $claimedCount / ${allDefs.size}",
                 style = MaterialTheme.typography.titleMedium,
                 color = TextPrimary,
               )
@@ -266,29 +413,19 @@ fun AchievementsScreen(
                   if (equippedBadge != null) "Insignia activa: ${equippedBadge.badgeName} (${equippedBadge.tier.label})"
                   else "Desbloquea un logro para equipar tu insignia",
                 style = MaterialTheme.typography.bodyMedium,
-                color = equippedBadge?.tier?.color ?: TextSecondary,
+                color = equippedBadge?.accentColor ?: TextSecondary,
               )
             }
             if (equippedBadge != null) {
-              Box(
-                modifier =
-                  Modifier.size(48.dp)
-                    .clip(CircleShape)
-                    .background(equippedBadge.tier.color.copy(alpha = 0.22f))
-                    .border(1.5.dp, equippedBadge.tier.color, CircleShape),
-                contentAlignment = Alignment.Center,
-              ) {
-                Icon(
-                  imageVector = badgeIconVector(equippedBadge.iconKind),
-                  contentDescription = equippedBadge.badgeName,
-                  tint = equippedBadge.tier.color,
-                  modifier = Modifier.size(24.dp),
-                )
-              }
+              EmblemBadgeArtwork(
+                def = equippedBadge,
+                unlocked = true,
+                size = 50.dp,
+              )
             }
           }
           LinearProgressIndicator(
-            progress = { (claimedCount.toFloat() / AchievementsCatalog.all.size.coerceAtLeast(1)).coerceIn(0f, 1f) },
+            progress = { (claimedCount.toFloat() / allDefs.size.coerceAtLeast(1)).coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
             color = GoldenAmber,
             trackColor = NightBgTop,
@@ -390,7 +527,7 @@ private fun AchievementCard(
   onClaim: () -> Unit,
   onEquip: () -> Unit,
 ) {
-  val accent = def.tier.color
+  val accent = def.accentColor
   val clamped = progress.coerceIn(0, def.targetProgress)
   val borderColor =
     when {
@@ -417,28 +554,11 @@ private fun AchievementCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        Box(
-          modifier =
-            Modifier.size(52.dp)
-              .clip(CircleShape)
-              .background(
-                if (isClaimed || isReadyToClaim) accent.copy(alpha = 0.22f)
-                else NightBgTop.copy(alpha = 0.7f)
-              )
-              .border(
-                1.5.dp,
-                if (isClaimed || isReadyToClaim) accent else SurfaceBoardBorder,
-                CircleShape,
-              ),
-          contentAlignment = Alignment.Center,
-        ) {
-          Icon(
-            imageVector = if (isClaimed || isReadyToClaim) badgeIconVector(def.iconKind) else Icons.Rounded.Lock,
-            contentDescription = def.badgeName,
-            tint = if (isClaimed || isReadyToClaim) accent else TextMuted,
-            modifier = Modifier.size(26.dp),
-          )
-        }
+        EmblemBadgeArtwork(
+          def = def,
+          unlocked = isClaimed || isReadyToClaim,
+          size = 54.dp,
+        )
 
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
           Row(

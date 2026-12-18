@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.AdminEmail
+import com.example.data.CustomAchievement
 import com.example.data.CustomBackground
 import com.example.data.CustomBoss
 import com.example.data.CustomChest
@@ -259,6 +260,15 @@ class MenuViewModel(
   val customChests: StateFlow<List<CustomChest>> =
     retryTrigger
       .flatMapLatest { rulesRepository.observeCustomChests(isOwner) }
+      .stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+        initialValue = emptyList(),
+      )
+
+  val customAchievements: StateFlow<List<CustomAchievement>> =
+    retryTrigger
+      .flatMapLatest { rulesRepository.observeCustomAchievements(isOwner) }
       .stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
@@ -1224,6 +1234,39 @@ class MenuViewModel(
       val msg =
         if (result.isSuccess) "Cofre personalizado eliminado."
         else result.exceptionOrNull()?.localizedMessage ?: "No se pudo eliminar el cofre."
+      _adminFeedback.value = msg
+      _rulesFeedback.value = msg
+    }
+  }
+
+  fun publishCustomAchievement(achievement: CustomAchievement) {
+    viewModelScope.launch {
+      val safeAchievement =
+        if (!isOwner && achievement.visibilityScope == "PERSONAL") {
+          achievement.copy(visibilityScope = "GLOBAL")
+        } else {
+          achievement
+        }
+      val result = rulesRepository.publishCustomAchievement(safeAchievement)
+      val msg =
+        if (result.isSuccess) {
+          val scopeLabel =
+            if (safeAchievement.visibilityScope == "PERSONAL") "Solo para mí" else "Global"
+          "¡Logro '${safeAchievement.title}' creado ($scopeLabel)!"
+        } else {
+          result.exceptionOrNull()?.localizedMessage ?: "No se pudo crear el logro."
+        }
+      _adminFeedback.value = msg
+      _rulesFeedback.value = msg
+    }
+  }
+
+  fun deleteCustomAchievement(achievementId: String) {
+    viewModelScope.launch {
+      val result = rulesRepository.deleteCustomAchievement(achievementId)
+      val msg =
+        if (result.isSuccess) "Logro personalizado eliminado."
+        else result.exceptionOrNull()?.localizedMessage ?: "No se pudo eliminar el logro."
       _adminFeedback.value = msg
       _rulesFeedback.value = msg
     }

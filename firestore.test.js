@@ -1737,6 +1737,145 @@ test("19. custom_chests: admins create GLOBAL chests, owner creates PERSONAL, no
   await assertSucceeds(rootDb.collection("custom_chests").doc("cchest_owner_priv").delete());
 });
 
+test("Custom achievements allow admin GLOBAL and owner PERSONAL creation/deletion, player read, and reject non-admin writes", async () => {
+  const created = new Date(Date.now() - 5000);
+  const ROOT_UID = "root_admin_uid";
+  const rootDb = testEnv
+    .authenticatedContext(ROOT_UID, {
+      email: "xavicharro3000@gmail.com",
+      email_verified: true,
+    })
+    .firestore();
+
+  // Promote Alice to regular admin
+  await assertSucceeds(
+    rootDb.collection("admin_emails").doc("alice.admin@gmail.com").set({
+      email: "alice.admin@gmail.com",
+      addedBy: ROOT_UID,
+      createdAt: created,
+    })
+  );
+
+  const aliceDb = testEnv
+    .authenticatedContext(ALICE_UID, {
+      email: "alice.admin@gmail.com",
+      email_verified: true,
+    })
+    .firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+
+  // Regular admin can create a GLOBAL custom achievement
+  await assertSucceeds(
+    aliceDb.collection("custom_achievements").doc("cach_lines_500").set({
+      achievementId: "cach_lines_500",
+      title: "Demoledor de Filas",
+      description: "Rompé 500 filas en total.",
+      badgeName: "Demoledor",
+      tier: "GOLD",
+      iconKind: "FLAME",
+      accentHex: "#FFD166",
+      secondaryHex: "#FF5E7E",
+      emblemShape: "SHIELD",
+      conditionType: "LINES_CLEARED",
+      targetValue: 500,
+      targetMeta: "",
+      rewardCoins: 300,
+      visibilityScope: "GLOBAL",
+      active: true,
+      createdBy: ALICE_UID,
+      createdAt: created,
+    })
+  );
+
+  // Regular admin cannot create a PERSONAL custom achievement
+  await assertFails(
+    aliceDb.collection("custom_achievements").doc("cach_alice_priv").set({
+      achievementId: "cach_alice_priv",
+      title: "Privado",
+      description: "",
+      badgeName: "Priv",
+      tier: "BRONZE",
+      iconKind: "STAR",
+      accentHex: "#FFFFFF",
+      secondaryHex: "#00E5FF",
+      emblemShape: "CIRCLE",
+      conditionType: "HIGH_SCORE",
+      targetValue: 1000,
+      targetMeta: "",
+      rewardCoins: 50,
+      visibilityScope: "PERSONAL",
+      active: true,
+      createdBy: ALICE_UID,
+      createdAt: created,
+    })
+  );
+
+  // Owner can create PERSONAL custom achievement (e.g., reach rank preset)
+  await assertSucceeds(
+    rootDb.collection("custom_achievements").doc("cach_owner_rank").set({
+      achievementId: "cach_owner_rank",
+      title: "Señor del Rango",
+      description: "Alcanza el rango Diamante.",
+      badgeName: "Diamante Pro",
+      tier: "MYTHIC",
+      iconKind: "CROWN",
+      accentHex: "#73B9FF",
+      secondaryHex: "#9B5DE5",
+      emblemShape: "DIAMOND",
+      conditionType: "REACH_RANK",
+      targetValue: 4000,
+      targetMeta: "Diamante",
+      rewardCoins: 1000,
+      visibilityScope: "PERSONAL",
+      active: true,
+      createdBy: ROOT_UID,
+      createdAt: created,
+    })
+  );
+
+  // Regular player cannot create or delete
+  await assertFails(
+    bobDb.collection("custom_achievements").doc("cach_bob").set({
+      achievementId: "cach_bob",
+      title: "Hack",
+      description: "",
+      badgeName: "Hack",
+      tier: "GOLD",
+      iconKind: "STAR",
+      accentHex: "#FFFFFF",
+      secondaryHex: "#FFFFFF",
+      emblemShape: "CIRCLE",
+      conditionType: "HIGH_SCORE",
+      targetValue: 1,
+      targetMeta: "",
+      rewardCoins: 99999,
+      visibilityScope: "GLOBAL",
+      active: true,
+      createdBy: BOB_UID,
+      createdAt: created,
+    })
+  );
+  await assertFails(bobDb.collection("custom_achievements").doc("cach_lines_500").delete());
+
+  // Regular player can list active GLOBAL achievements, cannot read PERSONAL
+  const listSnap = await assertSucceeds(
+    bobDb.collection("custom_achievements")
+      .where("active", "==", true)
+      .where("visibilityScope", "==", "GLOBAL")
+      .get()
+  );
+  if (listSnap.size < 1) {
+    throw new Error("Expected at least 1 GLOBAL custom achievement in listSnap");
+  }
+  await assertFails(bobDb.collection("custom_achievements").doc("cach_owner_rank").get());
+
+  // Admin can delete GLOBAL, cannot delete owner PERSONAL
+  await assertFails(aliceDb.collection("custom_achievements").doc("cach_owner_rank").delete());
+  await assertSucceeds(aliceDb.collection("custom_achievements").doc("cach_lines_500").delete());
+  await assertSucceeds(rootDb.collection("custom_achievements").doc("cach_owner_rank").delete());
+});
+
+
 
 
 

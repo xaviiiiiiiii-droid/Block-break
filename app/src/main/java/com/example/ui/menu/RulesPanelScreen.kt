@@ -68,6 +68,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.CustomAchievement
 import com.example.data.CustomBackground
 import com.example.data.CustomBoss
 import com.example.data.CustomChest
@@ -127,6 +128,7 @@ fun RulesPanelScreen(
   customRanks: List<CustomRank> = emptyList(),
   customBosses: List<CustomBoss> = emptyList(),
   customChests: List<CustomChest> = emptyList(),
+  customAchievements: List<CustomAchievement> = emptyList(),
   hasPersonalAudioFile: Boolean,
   feedbackMessage: String?,
   onClearFeedback: () -> Unit,
@@ -161,6 +163,8 @@ fun RulesPanelScreen(
   onOpenChestEditor: () -> Unit = {},
   onPreviewCustomChest: (CustomChest) -> Unit = {},
   onDeleteCustomChest: (String) -> Unit = {},
+  onOpenAchievementEditor: () -> Unit = {},
+  onDeleteCustomAchievement: (String) -> Unit = {},
   onSendGiftedChest: (
     recipientEmail: String,
     tier: String,
@@ -519,6 +523,7 @@ fun RulesPanelScreen(
               customRanks = customRanks,
               customBosses = customBosses,
               customChests = customChests,
+              customAchievements = customAchievements,
               onOpenCreateSkin = { showSkinDialog = true },
               onOpenCreateTrail = { showTrailDialog = true },
               onOpenCreateEffect = { showEffectDialog = true },
@@ -533,6 +538,7 @@ fun RulesPanelScreen(
               onOpenCreateRank = { showRankDialog = true },
               onOpenBossEditor = onOpenBossEditor,
               onOpenChestEditor = onOpenChestEditor,
+              onOpenAchievementEditor = onOpenAchievementEditor,
               onOpenGiftChest = { showGiftChestDialog = true },
               onPlayCustomMode = onPlayCustomMode,
               onPlayCustomLevel = onPlayCustomLevel,
@@ -550,6 +556,7 @@ fun RulesPanelScreen(
               onDeleteRank = onDeleteCustomRank,
               onDeleteBoss = onDeleteCustomBoss,
               onDeleteChest = onDeleteCustomChest,
+              onDeleteAchievement = onDeleteCustomAchievement,
             )
           }
           RulesTab.MUSIC -> {

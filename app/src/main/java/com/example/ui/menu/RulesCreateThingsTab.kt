@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.Flare
 import androidx.compose.material.icons.rounded.GridOn
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.MilitaryTech
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SportsEsports
@@ -54,6 +55,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.data.CustomAchievement
 import com.example.data.CustomBackground
 import com.example.data.CustomBoss
 import com.example.data.CustomChest
@@ -66,6 +68,7 @@ import com.example.data.CustomPiece
 import com.example.data.CustomRank
 import com.example.data.CustomSkin
 import com.example.data.CustomTrail
+import com.example.game.AchievementConditionType
 import com.example.game.CustomChestCodec
 import com.example.game.parseHexColor
 import com.example.ui.theme.CardGlass
@@ -96,6 +99,7 @@ internal fun RulesCreateThingsTab(
   customRanks: List<CustomRank>,
   customBosses: List<CustomBoss> = emptyList(),
   customChests: List<CustomChest> = emptyList(),
+  customAchievements: List<CustomAchievement> = emptyList(),
   onOpenCreateSkin: () -> Unit,
   onOpenCreateTrail: () -> Unit,
   onOpenCreateEffect: () -> Unit,
@@ -110,6 +114,7 @@ internal fun RulesCreateThingsTab(
   onOpenCreateRank: () -> Unit,
   onOpenBossEditor: () -> Unit = {},
   onOpenChestEditor: () -> Unit = {},
+  onOpenAchievementEditor: () -> Unit = {},
   onOpenGiftChest: () -> Unit,
   onPlayCustomMode: (CustomGameMode) -> Unit,
   onPlayCustomLevel: (CustomLevel) -> Unit,
@@ -127,6 +132,7 @@ internal fun RulesCreateThingsTab(
   onDeleteRank: (String) -> Unit,
   onDeleteBoss: (String) -> Unit = {},
   onDeleteChest: (String) -> Unit = {},
+  onDeleteAchievement: (String) -> Unit = {},
 ) {
   var listFilter by remember { mutableStateOf("ALL") }
 
@@ -142,7 +148,8 @@ internal fun RulesCreateThingsTab(
       customDifficulties.size +
       customRanks.size +
       customBosses.size +
-      customChests.size
+      customChests.size +
+      customAchievements.size
 
   // Hero Studio Banner
   Surface(
@@ -328,8 +335,16 @@ internal fun RulesCreateThingsTab(
     onClick = onOpenBossEditor,
   )
 
-  // GROUP 3: COFRES, RECOMPENSAS Y GESTIÓN RÁPIDA
-  RulesSectionHeading("Cofres y Recompensas", RoyalViolet)
+  // GROUP 3: LOGROS, EMBLEMAS, COFRES Y RECOMPENSAS
+  RulesSectionHeading("Logros, Emblemas y Cofres", RoyalViolet)
+  CreatorWideTile(
+    title = "Crear Logro / Emblema (${customAchievements.size})",
+    subtitle = "Presets de insignias, formas, colores y cómo conseguirlos (filas, puntos, nivel, rango y más)",
+    icon = Icons.Rounded.MilitaryTech,
+    accent = GoldenAmber,
+    testTag = "rules_create_achievement_button",
+    onClick = onOpenAchievementEditor,
+  )
   Row(
     modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -412,6 +427,7 @@ internal fun RulesCreateThingsTab(
     val filters =
       listOf(
         "ALL" to "Todo ($totalCreated)",
+        "ACHIEVEMENTS" to "Logros (${customAchievements.size})",
         "CHESTS" to "Cofres (${customChests.size})",
         "BOSSES" to "Jefes (${customBosses.size})",
         "SHOP" to "Tienda (${customSkins.size + customTrails.size + customEffects.size + customBackgrounds.size})",
@@ -443,13 +459,27 @@ internal fun RulesCreateThingsTab(
       Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text("Todavía no creaste nada", style = MaterialTheme.typography.titleMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
         Text(
-          text = "Tocá cualquiera de los botones de arriba para crear skins, trails, explosiones, fondos, niveles, piezas, modos, mapas, dificultades o rangos.",
+          text = "Tocá cualquiera de los botones de arriba para crear logros, emblemas, skins, trails, explosiones, fondos, niveles, piezas, modos, mapas, dificultades o rangos.",
           style = MaterialTheme.typography.bodySmall,
           color = TextSecondary,
         )
       }
     }
   } else {
+    if (listFilter == "ALL" || listFilter == "ACHIEVEMENTS") {
+      customAchievements.forEach { ach ->
+        val condLabel = AchievementConditionType.fromName(ach.conditionType).labelEs
+        CreatedItemRow(
+          badge = "EMBLEMA",
+          title = "${ach.title} (${ach.badgeName})",
+          subtitle = "$condLabel · Meta ${ach.targetValue} · +${ach.rewardCoins} mon · ${if (ach.visibilityScope == "PERSONAL") "Solo vos" else "Global"}",
+          accent = parseHexColor(ach.accentHex, GoldenAmber),
+          secondaryAccent = parseHexColor(ach.secondaryHex, CoralFlame),
+          onDelete = { onDeleteAchievement(ach.achievementId) },
+        )
+      }
+    }
+
     if (listFilter == "ALL" || listFilter == "CHESTS") {
       customChests.forEach { chest ->
         val timeText = CustomChestCodec.remainingTimeLabel(chest)?.let { " · ⏱ $it" } ?: ""

@@ -63,6 +63,7 @@ import com.example.ui.game.ChestRewardDialog
 import com.example.ui.game.GameScreen
 import com.example.ui.game.GameViewModel
 import com.example.ui.game.MinigameType
+import com.example.ui.menu.AchievementEditorScreen
 import com.example.ui.menu.AchievementsScreen
 import com.example.ui.menu.AdminPanelScreen
 import com.example.ui.menu.AdventureLevelsScreen
@@ -118,6 +119,8 @@ private sealed interface AppDestination {
   data object BossEditor : AppDestination
 
   data object ChestEditor : AppDestination
+
+  data object AchievementEditor : AppDestination
 
   data object Game : AppDestination
 }
@@ -343,6 +346,7 @@ private fun AuthenticatedBlockBlastApp(
   val customRanks by menuViewModel.customRanks.collectAsStateWithLifecycle()
   val customBosses by menuViewModel.customBosses.collectAsStateWithLifecycle()
   val customChests by menuViewModel.customChests.collectAsStateWithLifecycle()
+  val customAchievements by menuViewModel.customAchievements.collectAsStateWithLifecycle()
   val rulesFeedback by menuViewModel.rulesFeedback.collectAsStateWithLifecycle()
   val gameUiState by gameViewModel.uiState.collectAsStateWithLifecycle()
   var hasPersonalAudioFile by remember { mutableStateOf(false) }
@@ -411,20 +415,6 @@ private fun AuthenticatedBlockBlastApp(
     remember(leaderboardState, currentUserId) {
       (leaderboardState as? UiState.Success)?.data?.firstOrNull { it.userId == currentUserId }
     }
-  val unclaimedAchievementsCount =
-    remember(currentStats, currentLevels, wallet, myLeaderboard) {
-      AchievementsCatalog.all.count { def ->
-        def.id !in wallet.unlockedAchievementIds &&
-          AchievementsCatalog.computeProgress(
-            def,
-            currentStats,
-            currentLevels,
-            wallet,
-            myLeaderboard,
-          ) >= def.targetProgress
-      }
-    }
-
   val leagueRank =
     remember(currentStats, wallet, myLeaderboard, customRanks) {
       LeaguesCatalog.computePlayerRank(currentStats, wallet, myLeaderboard, customRanks)
@@ -436,6 +426,20 @@ private fun AuthenticatedBlockBlastApp(
         wallet.unlockedAchievementIds,
         customRanks,
       )
+    }
+  val unclaimedAchievementsCount =
+    remember(currentStats, currentLevels, wallet, myLeaderboard, customAchievements, leagueRank.leaguePoints) {
+      AchievementsCatalog.allWithCustom(customAchievements).count { def ->
+        def.id !in wallet.unlockedAchievementIds &&
+          AchievementsCatalog.computeProgress(
+            def = def,
+            stats = currentStats,
+            levels = currentLevels,
+            wallet = wallet,
+            myLeaderboard = myLeaderboard,
+            leaguePoints = leagueRank.leaguePoints,
+          ) >= def.targetProgress
+      }
     }
 
   var destination by remember { mutableStateOf<AppDestination>(AppDestination.Menu) }
@@ -481,6 +485,7 @@ private fun AuthenticatedBlockBlastApp(
           isOwner = menuViewModel.isOwner,
           coins = wallet.coins,
           equippedBadgeId = wallet.equippedBadgeId,
+          customAchievements = customAchievements,
           leagueRank = leagueRank,
           unclaimedLeaguesCount = unclaimedLeaguesCount,
           unclaimedAchievementsCount = unclaimedAchievementsCount,
@@ -643,6 +648,8 @@ private fun AuthenticatedBlockBlastApp(
           levels = currentLevels,
           wallet = wallet,
           myLeaderboard = myLeaderboard,
+          customAchievements = customAchievements,
+          leaguePoints = leagueRank.leaguePoints,
           feedbackMessage = shopFeedback,
           onClearFeedback = menuViewModel::clearShopFeedback,
           onClaimAchievement = menuViewModel::claimAchievement,
@@ -784,6 +791,12 @@ private fun AuthenticatedBlockBlastApp(
           },
           onPreviewCustomChest = menuViewModel::previewCustomChest,
           onDeleteCustomChest = menuViewModel::deleteCustomChest,
+          customAchievements = customAchievements,
+          onOpenAchievementEditor = {
+            editorReturnDestination = AppDestination.AdminPanel
+            destination = AppDestination.AchievementEditor
+          },
+          onDeleteCustomAchievement = menuViewModel::deleteCustomAchievement,
           onUpdateExtraGameConfig = menuViewModel::updateExtraGameConfig,
           onApplyEventPreset = menuViewModel::applyEventPreset,
           onBack = { destination = AppDestination.Menu },
@@ -809,6 +822,7 @@ private fun AuthenticatedBlockBlastApp(
             customRanks = customRanks,
             customBosses = customBosses,
             customChests = customChests,
+            customAchievements = customAchievements,
             hasPersonalAudioFile = hasPersonalAudioFile,
             feedbackMessage = rulesFeedback,
             onClearFeedback = menuViewModel::clearRulesFeedback,
@@ -875,6 +889,11 @@ private fun AuthenticatedBlockBlastApp(
             },
             onPreviewCustomChest = menuViewModel::previewCustomChest,
             onDeleteCustomChest = menuViewModel::deleteCustomChest,
+            onOpenAchievementEditor = {
+              editorReturnDestination = AppDestination.RulesPanel
+              destination = AppDestination.AchievementEditor
+            },
+            onDeleteCustomAchievement = menuViewModel::deleteCustomAchievement,
             onSendGiftedChest = menuViewModel::sendGiftedChest,
             onPlayCustomMode = { customMode ->
               gameViewModel.syncGameRules(effectiveRules, customMaps, customDifficulties)
@@ -1007,6 +1026,17 @@ private fun AuthenticatedBlockBlastApp(
             destination = editorReturnDestination
           },
           onPreviewChestReward = menuViewModel::previewChestReward,
+          onBack = { destination = editorReturnDestination },
+        )
+      }
+      AppDestination.AchievementEditor -> {
+        AchievementEditorScreen(
+          isOwner = menuViewModel.isOwner,
+          customRanks = customRanks,
+          onPublishAchievement = { achievement ->
+            menuViewModel.publishCustomAchievement(achievement)
+            destination = editorReturnDestination
+          },
           onBack = { destination = editorReturnDestination },
         )
       }

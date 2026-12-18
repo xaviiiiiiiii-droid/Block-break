@@ -410,6 +410,29 @@ data class CustomChest(
   @ServerTimestamp val createdAt: Timestamp? = null,
 )
 
+@Keep
+@IgnoreExtraProperties
+data class CustomAchievement(
+  @DocumentId val id: String = "",
+  val achievementId: String = "",
+  val title: String = "",
+  val description: String = "",
+  val badgeName: String = "",
+  val tier: String = "GOLD",
+  val iconKind: String = "STAR",
+  val accentHex: String = "#FFD166",
+  val secondaryHex: String = "#9B5DE5",
+  val emblemShape: String = "CIRCLE",
+  val conditionType: String = "LINES_CLEARED",
+  val targetValue: Long = 50L,
+  val targetMeta: String = "",
+  val rewardCoins: Long = 150L,
+  val visibilityScope: String = "GLOBAL",
+  val active: Boolean = true,
+  val createdBy: String = "",
+  @ServerTimestamp val createdAt: Timestamp? = null,
+)
+
 sealed interface UiState<out T> {
   data object Loading : UiState<Nothing>
 

@@ -751,6 +751,60 @@ service cloud.firestore {
              data.createdAt <= request.time;
     }
 
+    function isValidCustomAchievement(data, achievementId) {
+      return data.achievementId is string &&
+             data.achievementId == achievementId &&
+             data.achievementId.size() <= 128 &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 50 &&
+             data.description is string &&
+             data.description.size() <= 140 &&
+             data.badgeName is string &&
+             data.badgeName.size() >= 1 &&
+             data.badgeName.size() <= 30 &&
+             data.tier in ['BRONZE', 'SILVER', 'GOLD', 'MYTHIC'] &&
+             data.iconKind in ['STAR', 'BOLT', 'FLAME', 'CROWN', 'GEM', 'SHIELD', 'TROPHY', 'ROCKET', 'MEDAL', 'SKULL', 'FAVORITE', 'AUTO_AWESOME'] &&
+             data.accentHex is string &&
+             data.accentHex.size() >= 4 &&
+             data.accentHex.size() <= 10 &&
+             data.secondaryHex is string &&
+             data.secondaryHex.size() >= 4 &&
+             data.secondaryHex.size() <= 10 &&
+             data.emblemShape in ['CIRCLE', 'SHIELD', 'DIAMOND', 'HEXAGON', 'STAR_BURST'] &&
+             data.conditionType in [
+               'LINES_CLEARED',
+               'HIGH_SCORE',
+               'COMPLETE_LEVEL',
+               'LEVELS_COMPLETED',
+               'REACH_RANK',
+               'COMBO_STREAK',
+               'DEFEAT_BOSSES',
+               'OPEN_CHESTS',
+               'PLAY_GAMES',
+               'COLLECT_COSMETICS',
+               'MINIGAME_BLITZ_SCORE',
+               'MINIGAME_GRAVITY_SCORE',
+               'OWN_COINS'
+             ] &&
+             data.targetValue is int &&
+             data.targetValue >= 1 &&
+             data.targetValue <= 100000000 &&
+             data.targetMeta is string &&
+             data.targetMeta.size() <= 60 &&
+             data.rewardCoins is int &&
+             data.rewardCoins >= 0 &&
+             data.rewardCoins <= 100000 &&
+             data.visibilityScope in ['GLOBAL', 'PERSONAL'] &&
+             data.active is bool &&
+             data.active == true &&
+             data.createdBy is string &&
+             data.createdBy == request.auth.uid &&
+             data.createdBy.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
     match /users/{userId} {
       allow get: if isOwner(userId) && isValidId(userId);
       allow list: if false;
@@ -1616,6 +1670,35 @@ service cloud.firestore {
       allow update: if false;
 
       allow delete: if isValidId(chestId) &&
+                       ((isAdmin() && existing().visibilityScope == 'GLOBAL') || isRootAdmin());
+    }
+
+    match /custom_achievements/{achievementId} {
+      allow get: if isSignedIn() &&
+                    isValidId(achievementId) &&
+                    (existing().visibilityScope == 'GLOBAL' || isRootAdmin());
+      allow list: if isSignedIn() &&
+                     resource.data.active == true &&
+                     (resource.data.visibilityScope == 'GLOBAL' || isRootAdmin());
+
+      allow create: if isAdmin() &&
+                       isValidId(achievementId) &&
+                       (incoming().visibilityScope == 'GLOBAL' || isRootAdmin()) &&
+                       incoming().keys().hasAll([
+                         'achievementId', 'title', 'description', 'badgeName', 'tier', 'iconKind',
+                         'accentHex', 'secondaryHex', 'emblemShape', 'conditionType', 'targetValue',
+                         'targetMeta', 'rewardCoins', 'visibilityScope', 'active', 'createdBy', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'achievementId', 'title', 'description', 'badgeName', 'tier', 'iconKind',
+                         'accentHex', 'secondaryHex', 'emblemShape', 'conditionType', 'targetValue',
+                         'targetMeta', 'rewardCoins', 'visibilityScope', 'active', 'createdBy', 'createdAt'
+                       ]) &&
+                       isValidCustomAchievement(incoming(), achievementId);
+
+      allow update: if false;
+
+      allow delete: if isValidId(achievementId) &&
                        ((isAdmin() && existing().visibilityScope == 'GLOBAL') || isRootAdmin());
     }
   }

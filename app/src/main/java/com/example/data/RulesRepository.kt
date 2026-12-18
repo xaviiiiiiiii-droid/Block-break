@@ -949,4 +949,122 @@ class RulesRepository(
       Result.failure(e)
     }
   }
+
+  // ==================== CUSTOM ACHIEVEMENTS / EMBLEMS ====================
+
+  fun observeCustomAchievements(isOwner: Boolean): Flow<List<CustomAchievement>> = flow {
+    requireUserId()
+    val query =
+      if (isOwner) {
+        db.collection("custom_achievements").whereEqualTo("active", true)
+      } else {
+        db.collection("custom_achievements")
+          .whereEqualTo("active", true)
+          .whereEqualTo("visibilityScope", "GLOBAL")
+      }
+    emitAll(
+      query
+        .snapshots()
+        .map { snap ->
+          snap
+            .toObjects(
+              CustomAchievement::class.java,
+              DocumentSnapshot.ServerTimestampBehavior.ESTIMATE,
+            )
+            .sortedByDescending { it.createdAt?.seconds ?: Long.MAX_VALUE }
+        }
+        .catch { error ->
+          val fsErr =
+            generateSequence(error) { it.cause }
+              .filterIsInstance<FirebaseFirestoreException>()
+              .firstOrNull()
+          if (fsErr == null && error is CancellationException) throw error
+          val ex = fsErr ?: (error as? Exception)
+          if (ex != null && auth.currentUser != null) {
+            handleFirestoreError(ex, OperationType.LIST, "custom_achievements")
+          }
+          emit(emptyList())
+        }
+    )
+  }
+
+  suspend fun publishCustomAchievement(achievement: CustomAchievement): Result<Unit> {
+    var docPath = "custom_achievements/new"
+    return try {
+      val uid = requireUserId()
+      val cleanTitle = achievement.title.trim().take(50)
+      val cleanBadge = achievement.badgeName.trim().take(30).ifBlank { cleanTitle.take(18) }
+      require(cleanTitle.isNotEmpty()) { "Ingresa un nombre para el logro." }
+      val achId = "cach_${UUID.randomUUID().toString().replace("-", "").take(12)}"
+      val docRef = db.collection("custom_achievements").document(achId)
+      docPath = docRef.path
+
+      val validTiers = setOf("BRONZE", "SILVER", "GOLD", "MYTHIC")
+      val safeTier = achievement.tier.uppercase().takeIf { it in validTiers } ?: "GOLD"
+      val validIcons = setOf(
+        "STAR", "BOLT", "FLAME", "CROWN", "GEM", "SHIELD",
+        "TROPHY", "ROCKET", "MEDAL", "SKULL", "FAVORITE", "AUTO_AWESOME",
+      )
+      val safeIcon = achievement.iconKind.uppercase().takeIf { it in validIcons } ?: "STAR"
+      val safeAccent = achievement.accentHex.trim().takeIf { it.length in 4..10 } ?: "#FFD166"
+      val safeSecondary = achievement.secondaryHex.trim().takeIf { it.length in 4..10 } ?: "#9B5DE5"
+      val validShapes = setOf("CIRCLE", "SHIELD", "DIAMOND", "HEXAGON", "STAR_BURST")
+      val safeShape = achievement.emblemShape.uppercase().takeIf { it in validShapes } ?: "CIRCLE"
+      val validConds = setOf(
+        "LINES_CLEARED", "HIGH_SCORE", "COMPLETE_LEVEL", "LEVELS_COMPLETED",
+        "REACH_RANK", "COMBO_STREAK", "DEFEAT_BOSSES", "OPEN_CHESTS",
+        "PLAY_GAMES", "COLLECT_COSMETICS", "MINIGAME_BLITZ_SCORE",
+        "MINIGAME_GRAVITY_SCORE", "OWN_COINS",
+      )
+      val safeCond = achievement.conditionType.uppercase().takeIf { it in validConds } ?: "LINES_CLEARED"
+      val safeTarget = achievement.targetValue.coerceIn(1L, 100_000_000L)
+      val safeMeta = achievement.targetMeta.trim().take(60)
+      val safeReward = achievement.rewardCoins.coerceIn(0L, 100_000L)
+      val safeScope = if (achievement.visibilityScope == "PERSONAL") "PERSONAL" else "GLOBAL"
+
+      docRef
+        .set(
+          mapOf(
+            "achievementId" to achId,
+            "title" to cleanTitle,
+            "description" to achievement.description.trim().take(140),
+            "badgeName" to cleanBadge,
+            "tier" to safeTier,
+            "iconKind" to safeIcon,
+            "accentHex" to safeAccent,
+            "secondaryHex" to safeSecondary,
+            "emblemShape" to safeShape,
+            "conditionType" to safeCond,
+            "targetValue" to safeTarget,
+            "targetMeta" to safeMeta,
+            "rewardCoins" to safeReward,
+            "visibilityScope" to safeScope,
+            "active" to true,
+            "createdBy" to uid,
+            "createdAt" to FieldValue.serverTimestamp(),
+          )
+        )
+        .await()
+      Result.success(Unit)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      handleFirestoreError(e, OperationType.CREATE, docPath)
+      Result.failure(e)
+    }
+  }
+
+  suspend fun deleteCustomAchievement(achievementId: String): Result<Unit> {
+    val docPath = "custom_achievements/$achievementId"
+    return try {
+      requireUserId()
+      db.collection("custom_achievements").document(achievementId).delete().await()
+      Result.success(Unit)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      handleFirestoreError(e, OperationType.DELETE, docPath)
+      Result.failure(e)
+    }
+  }
 }
